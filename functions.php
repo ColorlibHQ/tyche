@@ -18,3 +18,5 @@ if ( ! function_exists( 'wp_body_open' ) ) {
         do_action( 'wp_body_open' );
     }
 }
+
+require get_parent_theme_file_path( 'inc/showcase.php' );

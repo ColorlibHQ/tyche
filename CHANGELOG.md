@@ -1,3 +1,7 @@
+Tyche v1.6.4
+
+- Add Appearance → Share your site. Administrators can use a private code on the Colorlib form to submit, check or withdraw their site. WordPress sends nothing automatically.
+
 Tyche v1.6.3
 
 - Security: removed the legacy About screen. One of its handlers ran on every request
