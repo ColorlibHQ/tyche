@@ -13,7 +13,7 @@ ul {
   > li {
     &:before {
       content: "\f105";
-      font-family: "Font Awesome 7 Free";
+      font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
       display: inline-block;
       margin-left: 0;

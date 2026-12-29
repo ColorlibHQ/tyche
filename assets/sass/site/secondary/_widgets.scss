@@ -30,7 +30,7 @@
       content: '\f002';
       color: $color__brand-primary;
       display: block;
-      font-family: "Font Awesome 7 Free";
+      font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
     }
 
@@ -227,7 +227,7 @@
           text-align: center;
           position: relative;
           color: #FFF;
-          font-family: "Font Awesome 7 Free";
+          font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
         }
         > a {
@@ -256,7 +256,7 @@
           text-align: center;
           position: relative;
           color: #FFF;
-          font-family: "Font Awesome 7 Free";
+          font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
         }
         > a {

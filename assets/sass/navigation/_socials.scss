@@ -25,7 +25,7 @@
           content: '\f1e0';
           display: inline-block;
           padding: 0 5px;
-          font-family: "Font Awesome 7 Free";
+          font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
           font-size: 16px;
           vertical-align: top;
@@ -138,7 +138,7 @@
         &[href*="instagram.com"]::before,
         &[href*="codepen.io"]::before,
         &[href*="linkedin.com"]::before {
-          font-family: "Font Awesome 7 Brands";
+          font-family: var(--tyche-brand-family, "Font Awesome 7 Brands");
           font-weight: 400;
         }
       }

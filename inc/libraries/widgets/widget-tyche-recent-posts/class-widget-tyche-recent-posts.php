@@ -85,6 +85,7 @@ class Widget_Tyche_Recent_Posts extends WP_Widget {
 
 		if ( file_exists( $filepath ) ) {
 			include $filepath;
+			wp_reset_postdata();
 		}
 
 		echo $args['after_widget'];

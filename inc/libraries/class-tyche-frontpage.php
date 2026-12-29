@@ -44,7 +44,10 @@ class Tyche_Frontpage {
 	 * We need to setup the sidebars, so we can load them appropriately
 	 */
 	public function set_sidebars( $sidebars ) {
-		$this->sidebars = $sidebars;
+		if ( is_string( $sidebars ) ) {
+			$sidebars = array_map( 'trim', explode( ',', $sidebars ) );
+		}
+		$this->sidebars = is_array( $sidebars ) ? array_filter( $sidebars, 'is_string' ) : array();
 		foreach ( $this->sidebars as $index => $sidebar ) {
 			switch ( $sidebar ) {
 				case 'content-area-2':

@@ -12,7 +12,7 @@
  *
  * @see https://docs.woocommerce.com/document/template-structure/
  * @package WooCommerce/Templates
- * @version 3.4.0
+ * @version 8.6.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,22 +51,15 @@ get_header( 'shop' ); ?>
 		<?php endif; ?>
 		<div class="<?php echo ( is_active_sidebar( 'shop-sidebar' ) && 'fullwidth' !== $layout ) ? 'col-md-8 tyche-has-sidebar' : 'col-md-12'; ?>">
 			<?php
-			/**
-			 * woocommerce_archive_description hook.
-			 *
-			 * @hooked woocommerce_taxonomy_archive_description - 10
-			 * @hooked woocommerce_product_archive_description - 10
-			 */
-			do_action( 'woocommerce_archive_description' );
+			if ( function_exists( 'woocommerce_product_taxonomy_archive_header' ) ) {
+				do_action( 'woocommerce_shop_loop_header' );
+			} else {
+				// WooCommerce before 8.6 had no shop loop header hook.
+				wc_get_template( 'loop/header.php' );
+			}
 			?>
 
-			<?php if ( apply_filters( 'woocommerce_show_page_title', true ) ) : ?>
-
-				<h1 class="woocommerce-products-header__title page-title"><?php woocommerce_page_title(); ?></h1>
-
-			<?php endif; ?>
-
-			<?php if ( have_posts() ) : ?>
+			<?php if ( function_exists( 'woocommerce_product_loop' ) ? woocommerce_product_loop() : have_posts() ) : ?>
 
 				<?php
 				/**

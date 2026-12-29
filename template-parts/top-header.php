@@ -46,7 +46,7 @@
                             $current_flag = pll_current_language('flag');
                             ?>
                             <a href="#" class="multilang-toggle"
-                               id="multilang-toggle"> <?php echo $current_flag . esc_html($current_lang); ?> </a>
+                               id="multilang-toggle"> <?php echo wp_kses_post( $current_flag ) . esc_html( $current_lang ); ?> </a>
                             <ul class="tyche-multilang-menu" data-menu data-menu-toggle="#multilang-toggle">
                                 <?php
                                 $args = array(
@@ -60,10 +60,14 @@
                         </li><!-- / Multi language picker -->
                     <?php endif; ?>
 
-                    <?php if (get_theme_mod('tyche_enable_top_bar_search', 'enabled')) : ?>
+                    <?php if ( in_array( get_theme_mod( 'tyche_enable_top_bar_search', true ), array( true, 'enabled', 1, '1', 'on' ), true ) ) : ?>
                         <!-- Top Search -->
                         <li class="top-search">
-                            <?php get_search_form( array( 'tyche_variant' => 'topbar' ) ); ?>
+                            <?php
+							Tyche_Helper::$topbar_search = true;
+							get_search_form( array( 'tyche_variant' => 'topbar' ) );
+							Tyche_Helper::$topbar_search = false;
+							?>
                         </li><!-- / Top Search -->
                     <?php endif; ?>
                 </ul>

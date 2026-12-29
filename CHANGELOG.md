@@ -1,3 +1,20 @@
+Tyche v1.6.5
+
+* Let the visible, translated coupon link text name the classic checkout button for screen readers and speech control.
+* Fix keyboard focus on the skip link, label the quantity buttons, respect product quantity limits and improve menu, breadcrumb and sorting contrast.
+* Keep the Place order button within the checkout panel on small screens and improve payment text contrast.
+* Reuse the same local Karla font file for regular and bold text.
+* Preserve child theme color settings and text repeaters. Keep the original slider script handles and navigation events available to child themes.
+* Keep the optional Colorlib Showcase submission screen separate from the WordPress.org theme.
+* Keep the classic storefront appearance by default. The updated spacing, buttons, product cards and typography can be previewed in the Customizer.
+* Keep slider images stored as URLs or attachment IDs, honor hidden search fields and avoid adding a demo hero to unconfigured sites without Kirki.
+* Respect WooCommerce registration, image sizes and catalog visibility. Preserve child color schemes and asset dependencies.
+* Bring the native Customizer, locally hosted fonts and icons, accessible carousels, block editor support and current WooCommerce templates to the directory edition.
+
+Tyche v1.6.4 (GitHub edition only)
+
+- Add Appearance → Share your site. Administrators can use a private code on the Colorlib form to submit, check or withdraw their site. WordPress sends nothing automatically.
+
 Tyche v1.6.3
 
 - Security: removed the legacy About screen. One of its handlers ran on every request

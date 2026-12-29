@@ -9,6 +9,17 @@ if ( ! defined( 'WPINC' ) ) {
 class Tyche_WooCommerce_Hooks {
 
 	/**
+	 * Keep the widget colour without replacing WooCommerce's stock and product type classes.
+	 */
+	public function widget_button_color( $args ) {
+		if ( isset( $args['tyche_widget_color'], $args['class'] ) ) {
+			$args['class'] .= ' ' . sanitize_html_class( $args['tyche_widget_color'] );
+			unset( $args['tyche_widget_color'] );
+		}
+		return $args;
+	}
+
+	/**
 	 * Put the cart icon back on loop add-to-cart buttons.
 	 *
 	 * This used to be a full copy of woocommerce/loop/add-to-cart.php whose only change
@@ -24,12 +35,43 @@ class Tyche_WooCommerce_Hooks {
 	public function loop_add_to_cart_icon( $html, $product ) {
 		unset( $product );
 
+		// Older child templates and extensions may already include Tyche's cart icon.
+		if ( ! is_string( $html ) || false !== strpos( $html, 'fa-shopping-cart' ) || false !== strpos( $html, 'fa-cart-shopping' ) ) {
+			return $html;
+		}
+
 		return preg_replace(
 			'/(<a\\b[^>]*>)/',
 			'$1<span class="fa-solid fa-cart-shopping" aria-hidden="true"></span> ',
 			$html,
 			1
 		);
+	}
+
+	/**
+	 * Use WooCommerce's translated link text as the coupon button name.
+	 * Leave older markup and custom controls without visible text alone.
+	 */
+	public function checkout_coupon_message( $message ) {
+		if ( ! is_string( $message ) || false === strpos( $message, 'aria-label=' ) || ! method_exists( 'WP_HTML_Tag_Processor', 'next_token' ) ) {
+			return $message;
+		}
+
+		$html = new WP_HTML_Tag_Processor( $message );
+		if ( ! $html->next_tag( array( 'tag_name' => 'A', 'class_name' => 'showcoupon' ) )
+			|| 'button' !== $html->get_attribute( 'role' )
+			|| 'woocommerce-checkout-form-coupon' !== $html->get_attribute( 'aria-controls' )
+			|| null === $html->get_attribute( 'aria-label' )
+			|| ! $html->set_bookmark( 'coupon' )
+			|| ! $html->next_token() || '#text' !== $html->get_token_type()
+			|| '' === trim( $html->get_modifiable_text() )
+			|| ! $html->next_token() || ! $html->is_tag_closer() || 'A' !== $html->get_tag()
+			|| ! $html->seek( 'coupon' ) ) {
+			return $message;
+		}
+
+		$html->remove_attribute( 'aria-label' );
+		return $html->get_updated_html();
 	}
 
 	/**
@@ -58,13 +100,13 @@ class Tyche_WooCommerce_Hooks {
 		add_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_price', 25 );
 		add_action( 'woocommerce_after_shop_loop', array( $this, 'pagination' ), 10 );
 		add_action( 'after_setup_theme', array( $this, 'wpcom_setup' ) );
-		add_action( 'after_switch_theme', array( $this, 'change_image_dimensions' ), 1 );
-		add_action( 'after_switch_theme', array( $this, 'add_registration_on_login' ), 1 );
 
 		/**
 		 * Add Filters
 		 */
+		add_filter( 'woocommerce_checkout_coupon_message', array( $this, 'checkout_coupon_message' ), 5 );
 		add_filter( 'loop_shop_columns', array( $this, 'loop_columns' ) );
+		add_filter( 'woocommerce_loop_add_to_cart_args', array( $this, 'widget_button_color' ) );
 		add_filter( 'woocommerce_loop_add_to_cart_link', array( $this, 'loop_add_to_cart_icon' ), 10, 2 );
 		add_filter( 'loop_shop_per_page', array( $this, 'loop_products' ), 20 );
 
@@ -86,7 +128,7 @@ class Tyche_WooCommerce_Hooks {
 	}
 
 	/**
-	 * Add registration by default
+	 * Legacy opt-in callback. Theme switches must preserve the store's registration policy.
 	 */
 	public function add_registration_on_login() {
 		global $pagenow;
@@ -99,7 +141,7 @@ class Tyche_WooCommerce_Hooks {
 	}
 
 	/**
-	 * Change default image dimensions
+	 * Legacy opt-in callback. Theme switches must preserve the store's image settings.
 	 */
 	public function change_image_dimensions() {
 		global $pagenow;
@@ -163,10 +205,10 @@ class Tyche_WooCommerce_Hooks {
 	/**
 	 * Get cart total
 	 *
-	 * @return float|int
+	 * @return float|string|int
 	 */
 	public static function get_cart_total() {
-		if ( function_exists( 'WC' ) ) {
+		if ( function_exists( 'WC' ) && WC()->cart ) {
 			return WC()->cart->get_total( false );
 		}
 
@@ -287,13 +329,10 @@ class Tyche_WooCommerce_Hooks {
 	 * Ajax function to update cart totals
 	 */
 	public function tyche_update_totals() {
-		$totals = Tyche_WooCommerce_Hooks::get_cart_total();
-		wp_die(
-			json_encode(
-				array(
-					'status'  => true,
-					'message' => $totals,
-				)
+		wp_send_json(
+			array(
+				'status'  => true,
+				'message' => self::get_cart_total(),
 			)
 		);
 	}

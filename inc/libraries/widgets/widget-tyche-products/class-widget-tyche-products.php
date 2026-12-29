@@ -44,12 +44,36 @@ class Widget_Tyche_Products extends WP_Widget {
 	 * @param array $instance
 	 */
 	public function widget( $args, $instance ) {
-		$params = array(
-			'order'   => 'DESC',
-			'orderby' => 'date',
-		);
+		$params   = $this->product_options( $instance );
+		$filepath = dirname( __FILE__ ) . '/view/' . $params['layout'] . '.php';
 
+		$args['before_widget'] = str_replace( 'class="', 'class="tyche-products ' . esc_attr( $params['color'] ) . ' ', $args['before_widget'] );
+
+		if ( 'no' === $params['show_title'] || '' === $params['title'] ) {
+			$args['before_widget'] = str_replace( 'class="tyche-products', 'class="tyche-products no-title', $args['before_widget'] );
+		}
+
+		echo $args['before_widget'];
+
+		if ( 'yes' === $params['show_title'] ) {
+			echo $args['before_title'] . wp_kses_post( $params['title'] ) . $args['after_title'];
+		}
+
+		if ( file_exists( $filepath ) ) {
+			include $filepath;
+			wp_reset_postdata();
+		}
+
+		echo $args['after_widget'];
+	}
+
+	/**
+	 * Normalize legacy widget options consistently in the Customizer and on the storefront.
+	 */
+	private function product_options( $instance ) {
 		$defaults = array(
+			'order'        => 'DESC',
+			'orderby'      => 'date',
 			'title'        => '',
 			'color'        => 'red',
 			'show_title'   => 'yes',
@@ -64,33 +88,44 @@ class Widget_Tyche_Products extends WP_Widget {
 			'image'        => '',
 		);
 
-		$instance = wp_parse_args( (array) $instance, $defaults );
+		$instance           = wp_parse_args( array_filter( (array) $instance, 'is_scalar' ), $defaults );
+		$instance['layout'] = $this->valid_layout( $instance['layout'] );
+		$instance['color']  = sanitize_html_class( $instance['color'] );
+		return $instance;
+	}
 
-		foreach ( $instance as $key => $value ) {
-			$params[ $key ] = $value;
+	/**
+	 * Only bundled layouts may be included, including for previously saved widgets.
+	 */
+	private function valid_layout( $layout ) {
+		return in_array( $layout, array( 'layout-a', 'layout-b', 'layout-c', 'layout-d' ), true ) ? $layout : 'layout-a';
+	}
+
+	/**
+	 * Use WooCommerce's current thumbnail size and keep WordPress image loading hints.
+	 */
+	private function product_image( $layout ) {
+		$list = 'layout-d' === $layout;
+		if ( ! has_post_thumbnail() ) {
+			$placeholder = $list ? 'image-placeholder-160x115.jpg' : 'product-placeholder.jpg';
+			printf( '<img src="%s" alt="" />', esc_url( get_template_directory_uri() . '/assets/images/' . $placeholder ) );
+			return;
 		}
 
-		$title = $args['before_title'] . $params['title'] . $args['after_title'];
-
-		$filepath = dirname( __FILE__ ) . '/view/' . $params['layout'] . '.php';
-
-		$args['before_widget'] = str_replace( 'class="', 'class="tyche-products ' . $instance['color'] . ' ', $args['before_widget'] );
-
-		if ( 'no' === $instance['show_title'] || '' === $instance['title'] ) {
-			$args['before_widget'] = str_replace( 'class="tyche-products', 'class="tyche-products no-title', $args['before_widget'] );
+		$image = $list ? get_the_post_thumbnail( get_the_ID(), 'tyche-product-layout-c' ) : woocommerce_get_product_thumbnail();
+		$zoom  = get_the_post_thumbnail_url( get_the_ID(), has_image_size( 'woocommerce_single' ) ? 'woocommerce_single' : 'shop_single' );
+		if ( $zoom && false === strpos( $image, ' data-src=' ) ) {
+			$image = str_replace( ' class=', ' data-src="' . esc_url( $zoom ) . '" class=', $image );
 		}
 
-		echo $args['before_widget'];
-
-		if ( 'yes' === $params['show_title'] ) {
-			echo $title;
-		}
-
-		if ( file_exists( $filepath ) ) {
-			include $filepath;
-		}
-
-		echo $args['after_widget'];
+		$attributes = array( 'data-srcset', 'data-src', 'srcset', 'sizes', 'src', 'class', 'alt', 'width', 'height', 'loading', 'decoding', 'fetchpriority' );
+		echo wp_kses(
+			$image,
+			array(
+				'img'      => array_fill_keys( $attributes, true ),
+				'noscript' => array(),
+			)
+		);
 	}
 
 	/**
@@ -104,8 +139,9 @@ class Widget_Tyche_Products extends WP_Widget {
 	 */
 	function form( $instance ) {
 		wp_enqueue_media();
-		wp_enqueue_style( 'tyche_media_upload_css', get_template_directory_uri() . '/inc/customizer/assets/css/upload-media.css', array(), wp_get_theme()->get( 'Version' ) );
-		wp_enqueue_script( 'tyche_media_upload_js', get_template_directory_uri() . '/inc/customizer/assets/js/upload-media.js', array( 'jquery' ), wp_get_theme()->get( 'Version' ) );
+		$version = wp_get_theme( get_template() )->get( 'Version' );
+		wp_enqueue_style( 'tyche_media_upload_css', get_template_directory_uri() . '/inc/customizer/assets/css/upload-media.css', array(), $version );
+		wp_enqueue_script( 'tyche_media_upload_js', get_template_directory_uri() . '/inc/customizer/assets/js/upload-media.js', array( 'jquery' ), $version );
 		wp_localize_script(
 			'tyche_media_upload_js', 'EpsilonWPUrls', array(
 				'siteurl' => get_option( 'siteurl' ),
@@ -114,22 +150,7 @@ class Widget_Tyche_Products extends WP_Widget {
 			)
 		);
 
-		$defaults = array(
-			'title'        => '',
-			'color'        => 'red',
-			'show_title'   => 'yes',
-			'cats'         => '',
-			'show_rating'  => 'no',
-			'layout'       => 'layout-a',
-			'first_line'   => '',
-			'second_line'  => '',
-			'third_line'   => '',
-			'button_link'  => '',
-			'button_label' => '',
-			'image'        => '',
-		);
-
-		$instance = wp_parse_args( (array) $instance, $defaults );
+		$instance = $this->product_options( $instance );
 
 		?>
 		<p>
@@ -155,11 +176,16 @@ class Widget_Tyche_Products extends WP_Widget {
 			<select name="<?php echo esc_attr( $this->get_field_name( 'cats' ) ); ?>" id="<?php echo esc_attr( $this->get_field_id( 'cats' ) ); ?>" class="widefat" style="height: auto;" size="">
 				<option value="" <?php echo empty( $instance['cats'] ) ? 'selected="selected"' : ''; ?>><?php esc_html_e( '&ndash; Select a category &ndash;', 'tyche' ); ?></option>
 				<?php
-				$categories = get_terms( 'product_cat' );
+				$selected_term = get_term_by( 'name', $instance['cats'], 'product_cat' );
+				$selected_slug = $selected_term ? $selected_term->slug : $instance['cats'];
+				$categories    = get_terms( 'product_cat' );
+				if ( is_wp_error( $categories ) ) {
+					$categories = array();
+				}
 
 				foreach ( $categories as $category ) {
 				?>
-					<option value="<?php echo esc_attr( $category->name ); ?>" <?php selected( esc_attr( $category->name ), $instance['cats'] ); ?>><?php echo esc_html( $category->name ); ?></option>
+					<option value="<?php echo esc_attr( $category->name ); ?>" <?php selected( $category->slug, $selected_slug ); ?>><?php echo esc_html( $category->name ); ?></option>
 				<?php } ?>
 			</select>
 		</p>
@@ -291,19 +317,25 @@ class Widget_Tyche_Products extends WP_Widget {
 	 */
 	function update( $new_instance, $old_instance ) {
 
-		$instance                 = $old_instance;
-		$instance['title']        = strip_tags( $new_instance['title'] );
-		$instance['show_title']   = strip_tags( $new_instance['show_title'] );
-		$instance['color']        = stripslashes( $new_instance['color'] );
-		$instance['cats']         = strip_tags( $new_instance['cats'] );
-		$instance['layout']       = strip_tags( $new_instance['layout'] );
-		$instance['first_line']   = strip_tags( $new_instance['first_line'] );
-		$instance['second_line']  = strip_tags( $new_instance['second_line'] );
-		$instance['third_line']   = strip_tags( $new_instance['third_line'] );
-		$instance['show_rating']  = strip_tags( $new_instance['show_rating'] );
-		$instance['button_link']  = esc_url_raw( $new_instance['button_link'] );
-		$instance['button_label'] = strip_tags( $new_instance['button_label'] );
-		$instance['image']        = absint( $new_instance['image'] );
+		$instance     = $old_instance;
+		$new_instance = array_filter( (array) $new_instance, 'is_scalar' );
+		foreach ( array( 'title', 'show_title', 'cats', 'first_line', 'second_line', 'third_line', 'show_rating', 'button_label' ) as $key ) {
+			if ( isset( $new_instance[ $key ] ) ) {
+				$instance[ $key ] = wp_strip_all_tags( $new_instance[ $key ] );
+			}
+		}
+		if ( isset( $new_instance['layout'] ) ) {
+			$instance['layout'] = $this->valid_layout( $new_instance['layout'] );
+		}
+		if ( isset( $new_instance['color'] ) ) {
+			$instance['color'] = sanitize_html_class( $new_instance['color'] );
+		}
+		if ( isset( $new_instance['button_link'] ) ) {
+			$instance['button_link'] = esc_url_raw( $new_instance['button_link'] );
+		}
+		if ( isset( $new_instance['image'] ) ) {
+			$instance['image'] = absint( $new_instance['image'] );
+		}
 
 		return $instance;
 	}

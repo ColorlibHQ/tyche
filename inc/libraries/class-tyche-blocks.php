@@ -123,7 +123,7 @@ class Tyche_Blocks {
 			'tyche-fonts-editor',
 			get_template_directory_uri() . '/assets/css/fonts.css',
 			array(),
-			wp_get_theme()->get( 'Version' )
+			wp_get_theme( get_template() )->get( 'Version' )
 		);
 	}
 }

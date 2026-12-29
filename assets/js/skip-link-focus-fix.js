@@ -26,7 +26,7 @@
 					element.tabIndex = -1;
 				}
 
-				element.trigger('focus');
+				element.focus();
 			}
 		}, false);
 	}

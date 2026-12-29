@@ -95,7 +95,8 @@ class Tyche {
 		 * identical across theme releases -- and a CDN serving these as immutable
 		 * then keeps handing out the previous release's file forever.
 		 */
-		$version = wp_get_theme()->get( 'Version' );
+		$version            = wp_get_theme( get_template() )->get( 'Version' );
+		$stylesheet_version = is_child_theme() ? wp_get_theme()->get( 'Version' ) : $version;
 
 		/**
 		 * Enqueue styles
@@ -111,49 +112,39 @@ class Tyche {
 		$fa_uri = get_template_directory_uri() . '/assets/vendors/fontawesome7/';
 
 		if ( apply_filters( 'tyche_full_fontawesome', false ) ) {
-			wp_enqueue_style( 'tyche-icons', $fa_uri . 'fontawesome.min.css', array(), '7.3.1-1' );
-			wp_enqueue_style( 'tyche-icons-solid', $fa_uri . 'solid.min.css', array( 'tyche-icons' ), '7.3.1' );
-			wp_enqueue_style( 'tyche-icons-regular', $fa_uri . 'regular.min.css', array( 'tyche-icons' ), '7.3.1' );
-			wp_enqueue_style( 'tyche-icons-brands', $fa_uri . 'brands.min.css', array( 'tyche-icons' ), '7.3.1' );
+			wp_enqueue_style( 'tyche-icons', $fa_uri . 'fontawesome.min.css', array(), $version );
+			wp_enqueue_style( 'tyche-icons-solid', $fa_uri . 'solid.min.css', array( 'tyche-icons' ), $version );
+			wp_enqueue_style( 'tyche-icons-regular', $fa_uri . 'regular.min.css', array( 'tyche-icons' ), $version );
+			wp_enqueue_style( 'tyche-icons-brands', $fa_uri . 'brands.min.css', array( 'tyche-icons' ), $version );
 		} else {
-			wp_enqueue_style( 'tyche-icons', $fa_uri . 'subset/fontawesome-subset.min.css', array(), '7.3.1-1' );
+			wp_enqueue_style( 'tyche-icons', $fa_uri . 'subset/fontawesome-subset.min.css', array(), $version );
 		}
 		wp_enqueue_style( 'dashicons' );
-		wp_enqueue_style( 'tyche', get_stylesheet_uri(), array(), $version );
+		wp_enqueue_style( 'tyche', get_stylesheet_uri(), array(), $stylesheet_version );
 
 		$scheme = get_theme_mod( 'tyche_color_scheme', 'red' );
-		if ( 'red' !== $scheme ) {
-			wp_enqueue_style( 'tyche-style', get_stylesheet_directory_uri() . '/assets/css/style-' . sanitize_key( $scheme ) . '.css', array(), $version );
-		} else {
-			wp_enqueue_style( 'tyche-style', get_stylesheet_directory_uri() . '/assets/css/style.css', array(), $version );
+		$scheme = is_string( $scheme ) ? sanitize_key( $scheme ) : '';
+		$file   = ( '' !== $scheme && 'red' !== $scheme ) ? '/assets/css/style-' . $scheme . '.css' : '/assets/css/style.css';
+
+		// Prefer a child theme override, then the parent scheme. Retired schemes use the default.
+		if ( ! is_file( get_theme_file_path( $file ) ) ) {
+			$file = '/assets/css/style.css';
 		}
+		$child_scheme = is_child_theme() && is_file( get_stylesheet_directory() . $file );
+		wp_enqueue_style( 'tyche-style', get_theme_file_uri( $file ), array(), $child_scheme ? $stylesheet_version : $version );
 
-		/*
-		 * Loaded after the colour scheme, and declaring it as a dependency, so the
-		 * refresh always layers on top of whichever scheme is active rather than
-		 * relying on enqueue order. See the file header for why it is not in the SASS.
-		 */
-		wp_enqueue_style(
-			'tyche-refresh',
-			get_template_directory_uri() . '/assets/css/refresh.css',
-			array( 'tyche-style' ),
-			$version
-		);
-
-		$color = get_theme_mod( 'header_textcolor', '#ffffff' );
-		if ( '#ffffff' === $color ) {
-			$custom_css = '
-                .site-header .site-title{
-                    color: #" . esc_html( $color ) . ";
-                }';
-			wp_add_inline_style( 'tyche-style', $custom_css );
+		// Native slider behavior and focus styles must work in both appearances.
+		wp_enqueue_style( 'tyche-components', get_template_directory_uri() . '/assets/css/components.css', array( 'tyche-style' ), $version );
+		wp_register_style( 'tyche-refresh', get_template_directory_uri() . '/assets/css/refresh.css', array( 'tyche-components' ), $version );
+		if ( get_theme_mod( 'tyche_design_refresh', false ) ) {
+			wp_enqueue_style( 'tyche-refresh' );
 		}
 
 		/**
 		 * Enqueue scripts
 		 */
 		wp_enqueue_script( 'tyche-skip-link-focus-fix', get_template_directory_uri() . '/assets/js/skip-link-focus-fix.js', array(), $version, true );
-		wp_enqueue_script( 'tyche-multilang-menu', get_template_directory_uri() . '/assets/vendors/menu/menu.min.js', array(), $version, true );
+		wp_enqueue_script( 'tyche-multilang-menu', get_template_directory_uri() . '/assets/vendors/menu/menu.min.js', array( 'jquery' ), $version, true );
 		wp_enqueue_script( 'tyche-carousel', get_template_directory_uri() . '/assets/js/carousel.js', array(), $version, true );
 		wp_localize_script(
 			'tyche-carousel',
@@ -163,7 +154,7 @@ class Tyche {
 				'next'     => esc_html__( 'Next slide', 'tyche' ),
 			)
 		);
-		wp_enqueue_script( 'tyche-jquery-zoom', get_template_directory_uri() . '/assets/vendors/jquery-zoom/jquery.zoom.min.js', array( 'jquery' ), '1.3.3', true );
+		wp_enqueue_script( 'tyche-jquery-zoom', get_template_directory_uri() . '/assets/vendors/jquery-zoom/jquery.zoom.min.js', array( 'jquery' ), '1.7.20', true );
 		wp_register_script( 'tyche-adsenseloader', get_template_directory_uri() . '/assets/vendors/adsenseloader/jquery.adsenseloader.min.js', array( 'jquery' ), '1.0.0', true );
 		wp_register_script(
 			'tyche-scripts',
@@ -171,16 +162,19 @@ class Tyche {
 			array(
 				'jquery',
 				'tyche-jquery-zoom',
+				'tyche-multilang-menu',
 			),
 			$version,
-			false
+			true
 		);
 		$tyche_helper = array(
-			'initZoom' => 1,
-			'ajaxURL' => admin_url( 'admin-ajax.php' ),
+			'initZoom'         => 1,
+			'ajaxURL'          => admin_url( 'admin-ajax.php' ),
+			'increaseQuantity' => __( 'Increase quantity', 'tyche' ),
+			'decreaseQuantity' => __( 'Decrease quantity', 'tyche' ),
 		);
 
-		if ( false === get_theme_mod( 'tyche_enable_zoom_image_product', true ) ) {
+		if ( in_array( get_theme_mod( 'tyche_enable_zoom_image_product', true ), array( false, 0, '0', 'false', 'off', 'no', 'disabled' ), true ) ) {
 			$tyche_helper['initZoom'] = 0;
 		}
 
@@ -198,6 +192,7 @@ class Tyche {
 	public function admin_enqueues() {
 		global $pagenow;
 		if ( 'widgets.php' === $pagenow ) {
+			$version = wp_get_theme( get_template() )->get( 'Version' );
 			wp_enqueue_script( 'media-upload' );
 			wp_enqueue_script( 'thickbox' );
 			wp_enqueue_style( 'thickbox' );

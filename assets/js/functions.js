@@ -7,23 +7,22 @@
     },
 
     initNumberFields: function() {
-      var inputs = $( '.quantity > input.qty ' );
-      $.each( inputs, function() {
-        $( this ).wrap( '<div class="styled-number"></div>' );
-        $( this ).
-            parent().
-            append(
-                '<a href="#" class="arrow-up incrementor"  data-increment="up"><span class="dashicons dashicons-plus"></span></a>' );
-        $( this ).
-            parent().
-            prepend(
-                '<a href="#" class="arrow-down incrementor" data-increment="down"><span class="dashicons dashicons-minus"></span></a>' );
+      $( '.quantity > input.qty' ).not( '[type="hidden"], [readonly], :disabled' ).each( function() {
+        var input = $( this ).wrap( '<div class="styled-number"></div>' );
+        input.before(
+          $( '<button type="button" class="arrow-down incrementor" data-increment="down"><span class="dashicons dashicons-minus" aria-hidden="true"></span></button>' )
+            .attr( 'aria-label', tycheHelper.decreaseQuantity )
+        );
+        input.after(
+          $( '<button type="button" class="arrow-up incrementor" data-increment="up"><span class="dashicons dashicons-plus" aria-hidden="true"></span></button>' )
+            .attr( 'aria-label', tycheHelper.increaseQuantity )
+        );
       } );
 
       /**
        * Add/subtract from the input type number fields
        */
-      $( '.incrementor' ).on( 'click', function( e ) {
+      $( '.styled-number > .incrementor' ).off( 'click.tycheQuantity' ).on( 'click.tycheQuantity', function( e ) {
         e.preventDefault();
         Tyche._calcValue( $( this ) );
       } );
@@ -56,19 +55,28 @@
      * @private
      */
     _calcValue: function( el ) {
-      var input = $( el.siblings( 'input' ) ),
-          unit = input.siblings( 'span' );
-
-      switch ( $( el ).attr( 'data-increment' ) ) {
-        case 'up':
-          input.val( parseInt( input.val() ) + 1 ).trigger( 'change' );
-          break;
-        case 'down':
-          if ( '0' === input.val() ) {
-            return;
-          }
-          input.val( parseInt( input.val() ) - 1 ).trigger( 'change' );
-          break;
+      var input = el.siblings( 'input.qty' ).get( 0 );
+      if ( ! input || input.disabled || input.readOnly ) {
+        return;
+      }
+      var before = input.value;
+      var up = el.attr( 'data-increment' ) === 'up';
+      if ( input.type === 'number' && input.step !== 'any' && input.stepUp && input.stepDown ) {
+        // Respect WooCommerce's variation-specific minimum, maximum and step.
+        if ( up ) {
+          input.stepUp();
+        } else {
+          input.stepDown();
+        }
+      } else {
+        var next = Number( before ) + ( up ? 1 : -1 );
+        if ( ! isFinite( next ) || next < Number( input.min || 0 ) || ( input.max && next > Number( input.max ) ) ) {
+          return;
+        }
+        input.value = next;
+      }
+      if ( before !== input.value ) {
+        $( input ).trigger( 'change' );
       }
     },
 
@@ -80,7 +88,7 @@
       if ( $( window ).width() > MOBILEBREAKPOINT ) {
 
         $( '#mobile-menu' ).hide();
-        $( '#mobile-menu-trigger' ).
+        $( '#mobile-menu-trigger' ).attr( 'aria-expanded', 'false' ).
             removeClass( 'mobile-menu-opened' ).
             addClass( 'mobile-menu-closed' );
 
@@ -98,13 +106,14 @@
                 var $t = $( this );
                 if ( $t.next().hasClass( 'sub-menu' ) || $t.next().is( 'ul' ) ||
                     $t.next().is( '.sf-mega' ) ) {
-                  $t.append(
-                      '<button class="fa-solid fa-angle-down mobile-menu-submenu-arrow mobile-menu-submenu-closed"></button>' );
+                  $( '<button type="button" aria-expanded="false" class="fa-solid fa-angle-down mobile-menu-submenu-arrow mobile-menu-submenu-closed"></button>' )
+                    .attr( 'aria-label', $t.text().trim() ).appendTo( $t );
                 }
               } );
 
           $( '.mobile-menu-submenu-arrow' ).on( 'click', function( event ) {
             var $t = $( this );
+            $t.attr( 'aria-expanded', String( $t.hasClass( 'mobile-menu-submenu-closed' ) ) );
             if ( $t.hasClass( 'mobile-menu-submenu-closed' ) ) {
               $t.removeClass( 'mobile-menu-submenu-closed fa-angle-down' ).
                   addClass( 'mobile-menu-submenu-opened fa-angle-up' ).
@@ -140,6 +149,7 @@
         var $t = $( this ),
             $n = $( '#mobile-menu' );
 
+        $t.attr( 'aria-expanded', String( ! $t.hasClass( 'mobile-menu-opened' ) ) );
         if ( $t.hasClass( 'mobile-menu-opened' ) ) {
           $t.removeClass( 'mobile-menu-opened' ).
               addClass( 'mobile-menu-closed' );
@@ -156,10 +166,11 @@
     },
 
     initMultiLang: function() {
-      $( '.tyche-multilang-menu' ).menu();
+      if ( $.fn.menu ) { $( '.tyche-multilang-menu' ).menu(); }
     },
 
     initZoom: function() {
+      if ( ! $.fn.zoom ) { return; }
       $( '.tyche-product-image' ).zoom( {
 		url: $( this ).find( 'img' ).attr( 'data-src' ),
 		touch: false
@@ -168,7 +179,7 @@
 
     initAdsenseLoader: function() {
       var selector = $( '.tyche-adsense' );
-      if ( selector.length ) {
+      if ( selector.length && $.fn.adsenseLoader ) {
         selector.adsenseLoader( {
           onLoad: function( $ad ) {
             $ad.addClass( 'adsense--loaded' );
@@ -178,11 +189,12 @@
     },
 
     updateCartTotals: function() {
-      $( document.body ).on( 'added_to_cart', function( evt ) {
+      $( document.body ).on( 'added_to_cart removed_from_cart updated_cart_totals', function() {
+        var topHeaderPrice = $( '.top-cart > a > span.price' );
+        if ( ! topHeaderPrice.length ) { return; }
         var url = tycheHelper.ajaxURL;
         $.post( url, { 'action': 'tyche_update_totals' }, function( data ) {
-          var topHeaderPrice = $( '.top-cart > a > span.price' );
-          if ( topHeaderPrice.length > 0 && undefined !== data.message ) {
+          if ( data && undefined !== data.message ) {
             topHeaderPrice.text( data.message );
           }
         }, 'json' );
@@ -198,6 +210,7 @@
     Tyche.showHideMobileMenu();
     Tyche.initStyleSelects();
     Tyche.initNumberFields();
+    $( document.body ).on( 'updated_wc_div', Tyche.initNumberFields );
     if ( '1' === tycheHelper.initZoom ) {
       Tyche.initZoom();
     }
@@ -205,11 +218,7 @@
     Tyche.updateCartTotals();
   } );
 
-  jQuery( window ).load( function() {
-
-  } );
-
-  jQuery( window ).resize( function() {
+  jQuery( window ).on( 'resize', function() {
     Tyche.handleMobileMenu();
   } );
 })( jQuery );

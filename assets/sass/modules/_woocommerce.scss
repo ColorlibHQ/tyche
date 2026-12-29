@@ -584,7 +584,7 @@
 
     &:first-of-type {
       &:before {
-        font-family: "Font Awesome 7 Free";
+        font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
         content: '\f007';
       }
@@ -592,7 +592,7 @@
 
     &:last-of-type {
       &:before {
-        font-family: "Font Awesome 7 Free";
+        font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
         content: '\f023';
       }
@@ -1121,7 +1121,7 @@
 .ajax_add_to_cart.loading {
   &:after {
     color: #fff;
-    font-family: "Font Awesome 7 Free";
+    font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
     content: '\f110';
     margin-left: 5px;

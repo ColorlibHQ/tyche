@@ -193,7 +193,7 @@
 }
 
 .comment-navigation .nav-next a:after {
-  font-family: "Font Awesome 7 Free";
+  font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
   content: "\f105";
   padding-left: 4px;
@@ -201,7 +201,7 @@
 }
 
 .comment-navigation .nav-previous a:before {
-  font-family: "Font Awesome 7 Free";
+  font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
   content: "\f104";
   padding-right: 4px;

@@ -7,7 +7,13 @@
  * @package Tyche
  */
 
-$images = get_theme_mod( 'tyche_slider_bg' . Tyche_Helper::get_current_language_suffix(), array() );
+$saved  = get_theme_mod( 'tyche_slider_bg' . Tyche_Helper::get_current_language_suffix(), array() );
+$images = Tyche_Slider::rows( $saved );
+
+// Do not substitute demo content for an unreadable saved slider.
+if ( empty( $images ) && ( ! empty( $saved ) || ! class_exists( 'Kirki' ) ) ) {
+	return;
+}
 
 ?>
 <!-- Main Slider -->
@@ -15,7 +21,7 @@ $images = get_theme_mod( 'tyche_slider_bg' . Tyche_Helper::get_current_language_
 	<?php if ( empty( $images ) ) : ?>
 		<div id="main-slider">
 			<div class="item">
-				<img src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/images/hero.jpg"/>
+				<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/hero.jpg' ); ?>" width="1600" height="545" alt="">
 				<div class="hero-caption left hidden-xs hidden-sm">
 					<span class="year"><?php echo esc_html( date( 'Y' ) ); ?></span>
 					<span class="caption"><?php echo esc_html__( 'Autumn Collection', 'tyche' ); ?></span>
@@ -60,7 +66,7 @@ $images = get_theme_mod( 'tyche_slider_bg' . Tyche_Helper::get_current_language_
 							<?php
 							$icon = get_theme_mod( 'info_section_one_icon', 'store' );
 							?>
-							<i class="dashicons dashicons-<?php echo esc_attr( $icon ); ?>"></i>
+							<i class="dashicons dashicons-<?php echo esc_attr( Tyche_Slider::icon( $icon ) ); ?>"></i>
 						</div>
 						<div class="cell-content">
 							<span class="cell-caption">
@@ -77,7 +83,7 @@ $images = get_theme_mod( 'tyche_slider_bg' . Tyche_Helper::get_current_language_
 							<?php
 							$icon = get_theme_mod( 'info_section_two_icon', 'phone' );
 							?>
-							<i class="dashicons dashicons-<?php echo esc_attr( $icon ); ?>"></i>
+							<i class="dashicons dashicons-<?php echo esc_attr( Tyche_Slider::icon( $icon ) ); ?>"></i>
 						</div>
 						<div class="cell-content">
 							<span class="cell-caption">
@@ -95,7 +101,7 @@ $images = get_theme_mod( 'tyche_slider_bg' . Tyche_Helper::get_current_language_
 							<?php
 							$icon = get_theme_mod( 'info_section_three_icon', 'location-alt' );
 							?>
-							<i class="dashicons dashicons-<?php echo esc_attr( $icon ); ?>"></i>
+							<i class="dashicons dashicons-<?php echo esc_attr( Tyche_Slider::icon( $icon ) ); ?>"></i>
 						</div>
 						<div class="cell-content">
 						<span class="cell-caption">

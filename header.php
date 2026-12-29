@@ -23,6 +23,7 @@
 <body <?php body_class(); ?>>
 	<?php wp_body_open(); ?>
 <div id="page" class="site">
+	<a class="skip-link screen-reader-text" href="#content"><?php esc_html_e( 'Skip to content', 'tyche' ); ?></a>
 	<?php
 	/**
 	 * Enable / Disable the top bar
@@ -66,7 +67,9 @@
 					<div class="col-sm-8 header-banner">
 						<?php
 						$banner = get_theme_mod( 'tyche_banner_type', 'image' );
-						get_template_part( 'template-parts/banner/banner', $banner );
+						if ( is_string( $banner ) && sanitize_key( $banner ) === $banner ) {
+							get_template_part( 'template-parts/banner/banner', $banner );
+						}
 						?>
 					</div>
 				<?php endif; ?>
@@ -92,7 +95,7 @@
 						);
 						?>
 						<!-- /// Mobile Menu Trigger //////// -->
-						<button href="#" id="mobile-menu-trigger"> <i class="fa-solid fa-bars"></i> </button>
+						<button type="button" id="mobile-menu-trigger" aria-expanded="false" aria-label="<?php esc_attr_e( 'Menu', 'tyche' ); ?>"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
 						<!-- end #mobile-menu-trigger -->
 					</div>
 				</div>
@@ -106,9 +109,9 @@
 	 * Enable / Disable the main slider
 	 */
 	$show_on_front = get_option( 'show_on_front' );
-	if ( get_theme_mod( 'tyche_enable_main_slider', true ) && is_front_page() && 'posts' !== $show_on_front ) :
+	if ( is_front_page() && 'posts' !== $show_on_front && get_theme_mod( 'tyche_enable_main_slider', Tyche_Slider::enabled_by_default() ) ) :
 		get_template_part( 'template-parts/main-slider' );
 	endif;
 	?>
 
-	<div class="site-content">
+	<div id="content" class="site-content" tabindex="-1">

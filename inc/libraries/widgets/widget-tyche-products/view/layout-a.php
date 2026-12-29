@@ -35,6 +35,9 @@ $posts           = Tyche_Helper::get_products( $params ); ?>
 				$posts->the_post();
 				global $product;
 				global $post;
+				if ( ! $product instanceof WC_Product || ! $product->is_visible() ) {
+					continue;
+				}
 				?>
 				<div class="item">
 					<div class="tyche-product <?php echo ! empty( $params['color'] ) ? esc_attr( $params['color'] ) : ''; ?>">
@@ -45,69 +48,20 @@ $posts           = Tyche_Helper::get_products( $params ); ?>
 
 							<?php endif; ?>
 
-							<?php
-							$image = '<img src="' . get_template_directory_uri() . '/assets/images/product-placeholder.jpg" />';
-
-							if ( has_post_thumbnail() ) {
-								$image = woocommerce_get_product_thumbnail( 'shop_catalog' );
-							};
-
-							$max_size = get_the_post_thumbnail_url( get_the_ID(), 'shop_single' );
-							$image    = str_replace( ' class=', ' data-src="' . $max_size . '" class=', $image );
-
-							$allowed_tags = array(
-								'img'      => array(
-									'data-srcset' => true,
-									'data-src'    => true,
-									'srcset'      => true,
-									'sizes'       => true,
-									'src'         => true,
-									'class'       => true,
-									'alt'         => true,
-									'width'       => true,
-									'height'      => true,
-								),
-								'noscript' => array(),
-							);
-							echo wp_kses( $image, $allowed_tags );
-							?>
+							<?php $this->product_image( $params['layout'] ); ?>
 						</div>
 						<div class="tyche-product-body">
-							<h3><?php woocommerce_template_loop_product_link_open(); ?><?php echo get_the_title(); ?><?php woocommerce_template_loop_product_link_close(); ?></h3>
-							<?php $rating_html = wc_get_rating_html( $product->get_average_rating() ); ?>
-							<?php
-							if ( 'yes' === $params['show_rating'] && $rating_html ) :
-?>
-<?php echo $rating_html; ?><?php endif; ?>
+							<h3><?php woocommerce_template_loop_product_link_open(); ?><?php echo wp_kses_post( get_the_title() ); ?><?php woocommerce_template_loop_product_link_close(); ?></h3>
+							<?php if ( 'yes' === $params['show_rating'] ) : ?>
+								<?php echo wc_get_rating_html( $product->get_average_rating() ); ?>
+							<?php endif; ?>
 
 							<?php $price_html = $product->get_price_html(); ?>
 							<?php if ( $price_html ) : ?>
 								<span class="price"><?php echo $price_html; ?></span>
 							<?php endif; ?>
 
-							<?php
-							$class = 'ajax_add_to_cart add_to_cart_button button ';
-
-							if ( $product->has_child() ) {
-								$class = 'add_to_cart_button button ';
-							}
-							?>
-
-							<?php
-							echo apply_filters(
-								'woocommerce_loop_add_to_cart_link',
-								sprintf(
-									'<a rel="nofollow" href="%s" data-quantity="%s" data-product_id="%s" data-product_sku="%s" class="%s">%s</a>',
-									esc_url( $product->add_to_cart_url() ),
-									esc_attr( isset( $quantity ) ? $quantity : 1 ),
-									esc_attr( $product->get_id() ),
-									esc_attr( $product->get_sku() ),
-									esc_attr( ! empty( $params['color'] ) ? $class . $params['color'] : $class ),
-									esc_html( $product->add_to_cart_text() )
-								),
-								$product
-							);
-							?>
+							<?php woocommerce_template_loop_add_to_cart( array( 'tyche_widget_color' => $params['color'] ) ); ?>
 
 						</div>
 

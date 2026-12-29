@@ -1,105 +1,152 @@
 #!/usr/bin/env python3
-"""Build a Font Awesome subset for one theme: only the glyphs it renders."""
-import re, sys, pathlib, subprocess, json
+"""Regenerate both Tyche icon builds from the official Font Awesome Free release.
 
-theme_dir = pathlib.Path(sys.argv[1]); base = sys.argv[2]; prefix = sys.argv[3]
-fa = theme_dir / base / 'css' / 'fontawesome'
-webfonts = theme_dir / base / 'css' / 'webfonts'
-out = fa / 'subset'; out.mkdir(exist_ok=True)
+    npm pack --ignore-scripts @fortawesome/fontawesome-free@7.3.1
+    python3 .github/build-icon-subset.py fortawesome-fontawesome-free-7.3.1.tgz
 
-def icon_map(path):
-    css = (fa / path).read_text(); m = {}
-    for sels, cp in re.findall(r'((?:\.fa-[a-z0-9-]+,?)+)\{--fa:"\\([0-9a-f]{4})"\}', css):
-        for s in re.findall(r'\.fa-([a-z0-9-]+)', sels): m[s] = cp
-    return m
-core_map, brand_map = icon_map('fontawesome.min.css'), icon_map('brands.min.css')
+Built with fonttools 4.69.1 and brotli 1.2.1. No network access is needed once
+the archive is available. The archive is checked against npm's dist.integrity.
+"""
+import argparse
+import base64
+import hashlib
+from pathlib import Path
+import re
+import tarfile
 
-MOD = {'solid','regular','brands','classic','light','thin','duotone','sharp','fw','spin','pulse','li','ul','border',
-       'pull-left','pull-right','rotate-90','rotate-180','rotate-270','flip-horizontal','flip-vertical','flip-both',
-       'stack','stack-1x','stack-2x','inverse','lg','xs','sm','2x','3x','4x','5x','beat','fade','flip','shake',
-       'bounce','spin-pulse','spin-reverse','2xs','xl','2xl'}
+from fontTools import subset
+from fontTools.ttLib import TTFont
 
-# 1. icon classes in templates, with the style they are rendered in
-used_solid, used_regular, used_brands = set(), set(), set()
-for f in list(theme_dir.rglob('*.php')) + list(theme_dir.rglob('*.js')):
-    sp = str(f)
-    if any(k in sp for k in ('/.git/','node_modules','fontawesome','tgmpa')): continue
-    t = f.read_text(errors='ignore')
-    for m in re.finditer(r'class\s*=\s*["\']([^"\']*\bfa[a-z-]*\b[^"\']*)["\']', t):
-        cls = m.group(1); names = [n for n in re.findall(r'\bfa-([a-z0-9-]+)', cls) if n not in MOD]
-        regular = 'fa-regular' in cls or re.search(r'\bfar\b', cls)
-        for n in names:
-            if n in brand_map: used_brands.add(brand_map[n])
-            elif n in core_map: (used_regular if regular else used_solid).add(core_map[n])
-    # slugs passed as data: array( 'bluesky', 'brands' ) and the keyed form
-    # array( 'slug' => 'rss', 'family' => 'solid' ) both appear in these themes.
-    pairs = re.findall(r"['\"]([a-z0-9-]+)['\"]\s*,\s*['\"](brands|solid|regular)['\"]", t)
-    pairs += re.findall(r"['\"]slug['\"]\s*=>\s*['\"]([a-z0-9-]+)['\"]\s*,\s*['\"]family['\"]\s*=>\s*['\"](brands|solid|regular)['\"]", t)
-    for slug, fam in pairs:
-        if fam == 'brands' and slug in brand_map: used_brands.add(brand_map[slug])
-        elif slug in core_map: (used_regular if fam == 'regular' else used_solid).add(core_map[slug])
 
-# 2. raw codepoints in the theme's own stylesheets, assigned by the family the rule names
-# Tyche keeps its stylesheets in assets/css, one per colour scheme, so scan them all
-# rather than just a single style.css at the theme root.
-css_files = [theme_dir/'style.css', theme_dir/'rtl.css']
-css_files += sorted((theme_dir/base/'css').glob('*.css'))
-for cssf in css_files:
-    if not cssf.exists(): continue
-    css = cssf.read_text(errors='ignore')
-    for sels, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css):
-        cp = re.search(r'content: *[\'"]\\([0-9a-fA-F]{4})[\'"]', body)
-        if not cp: continue
-        c = cp.group(1).lower()
-        if 'Font Awesome 7 Brands' in body: used_brands.add(c)
-        elif 'Font Awesome 7 Free' in body:
-            (used_regular if 'font-weight: 400' in body else used_solid).add(c)
-        elif c in brand_map.values(): used_brands.add(c)
-        elif c in core_map.values(): used_solid.add(c)
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / 'assets'
+FA = ASSETS / 'vendors/fontawesome7'
+FONTS = FA.parent / 'webfonts'
+OUT = FA / 'subset'
+INTEGRITY = 'wmglKKPDIkgV3aWlZzWECCPoGIkYCulzBwxG9+w7rc5BGapZ6cPMpoPOT8k36J0Ni7PPX6c/rsoMWfS4d1MUMg=='
+FACES = {
+    'solid': ('Tyche Icons', 900),
+    'regular': ('Tyche Icons', 400),
+    'brands': ('Tyche Brands', 400),
+}
 
-faces = {'fa-solid-900': used_solid, 'fa-brands-400': used_brands, 'fa-regular-400': used_regular}
-report = {}
-for face, cps in faces.items():
-    src = webfonts / f'{face}.woff2'
-    if not src.exists() or not cps:
-        report[face] = {'glyphs': len(cps), 'bytes': 0, 'skipped': True}; continue
-    uni = ','.join('U+' + c for c in sorted(cps))
-    dst = out / f'{face}.woff2'
-    subprocess.run([sys.executable, '-m', 'fontTools.subset', str(src), f'--unicodes={uni}',
-                    '--flavor=woff2', f'--output-file={dst}'], check=True, capture_output=True)
-    report[face] = {'glyphs': len(cps), 'bytes': dst.stat().st_size, 'from': src.stat().st_size}
 
-# 3. the CSS: Font Awesome's own non-icon rules, the used icon definitions, subset @font-face
-full = (fa / 'fontawesome.min.css').read_text()
-core_rules = re.sub(r'((?:\.fa-[a-z0-9-]+,?)+)\{--fa:"\\[0-9a-f]{4}"\}', '', full)
-defs = []
-for cps, mp in ((used_solid | used_regular, core_map), (used_brands, brand_map)):
-    rev = {}
-    for name, cp in mp.items(): rev.setdefault(cp, []).append(name)
-    for c in sorted(cps):
-        if c in rev: defs.append(','.join(f'.fa-{n}' for n in sorted(rev[c])) + '{--fa:"\\%s"}' % c)
-FACE = ('@font-face{font-family:"%s";font-style:normal;font-weight:%s;font-display:block;'
-        'src:url(%s.woff2) format("woff2")}')
-# The style selectors live in solid/regular/brands.min.css, which the subset replaces,
-# so they have to be restated here. fontawesome.min.css resolves an icon's weight as
-# var(--fa-style,900): without .fa-regular the regular icons ask for the solid face,
-# which does not contain their glyphs, and they render as nothing at all. The brands
-# family is named outright rather than through --fa-family-brands, which is likewise
-# only ever defined in the file the subset leaves out.
-ff = []
-if used_solid:
-    ff.append(FACE % ('Font Awesome 7 Free', '900', 'fa-solid-900'))
-    ff.append('.fa-solid,.fas{--fa-style:900}')
-if used_regular:
-    ff.append(FACE % ('Font Awesome 7 Free', '400', 'fa-regular-400'))
-    ff.append('.fa-regular,.far{--fa-style:400}')
-if used_brands:
-    ff.append(FACE % ('Font Awesome 7 Brands', '400', 'fa-brands-400'))
-    ff.append('.fa-brands,.fab{--fa-family:"Font Awesome 7 Brands";--fa-style:400}')
-banner = ("/*!\n * Font Awesome 7.3.1 subset for this theme, built by .github/build-icon-subset.py\n"
-          " * Contains only the glyphs the theme renders. Load the complete Font Awesome with:\n"
-          " *   add_filter( '%s_full_fontawesome', '__return_true' );\n"
-          " * Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT -- https://fontawesome.com/license/free\n */\n" % prefix)
-(out / 'fontawesome-subset.min.css').write_text(banner + core_rules.strip() + ''.join(ff) + ''.join(defs) + '\n')
-report['css'] = {'bytes': (out / 'fontawesome-subset.min.css').stat().st_size, 'icons': len(defs)}
-print(json.dumps(report, indent=1))
+def import_upstream(path):
+    if hashlib.sha512(path.read_bytes()).digest() != base64.b64decode(INTEGRITY):
+        raise ValueError('Expected the original @fortawesome/fontawesome-free@7.3.1 archive')
+    with tarfile.open(path) as archive:
+        def read(name):
+            return archive.extractfile('package/' + name).read()
+
+        (FA / 'LICENSE.txt').write_bytes(read('LICENSE.txt'))
+        for font in ['fa-solid-900', 'fa-regular-400', 'fa-brands-400', 'fa-v4compatibility']:
+            name = font + '.woff2'
+            (FONTS / name).write_bytes(read('webfonts/' + name))
+
+        # In full mode the theme enqueues the three face styles separately.
+        # Keep older icon classes and font names used by saved content.
+        for ext in ('.css', '.min.css'):
+            for face in FACES:
+                (FA / (face + ext)).write_bytes(read('css/' + face + ext))
+            sections = ['fontawesome', 'v4-font-face', 'v5-font-face', 'v4-shims']
+            css = b'\n'.join(read('css/' + name + ext).strip() for name in sections)
+            (FA / ('fontawesome' + ext)).write_bytes(css + b'\n')
+
+
+def theme_glyphs():
+    # Upstream readable CSS has one rule per slug, including aliases.
+    lookup = {}
+    for filename in ('fontawesome.css', 'brands.css'):
+        css = (FA / filename).read_text()
+        lookup.update(re.findall(r'\.fa-([a-z0-9-]+)\s*\{\s*--fa:\s*"\\([0-9a-f]+)"', css))
+
+    # Include the arrow classes assembled or changed at runtime in carousel.js and functions.js.
+    used = {name: set() for name in FACES}
+    for direction in ('left', 'right', 'up', 'down'):
+        used['solid'].add(lookup['angle-' + direction])
+    for path in [*ROOT.rglob('*.php'), *(ASSETS / 'js').glob('*.js')]:
+        if 'node_modules' in path.parts:
+            continue
+        for face, slug in re.findall(r'fa-(solid|regular|brands)\s+fa-([a-z0-9-]+)', path.read_text()):
+            if not slug.endswith('-'):
+                used[face].add(lookup[slug])
+
+    # The seven color schemes use codepoints directly for navigation and social links.
+    for path in (ASSETS / 'css').glob('style*.css'):
+        for selector, body in re.findall(r'([^{}]+)\{([^{}]*)\}', path.read_text()):
+            for cp in re.findall(r"""content:\s*['"]\\([0-9a-fA-F]{4})['"]""", body):
+                face = 'brands' if '#menu-social' in selector and 'href' in selector else 'solid'
+                used[face].add(cp.lower())
+    return used
+
+
+def build_font(face, codes):
+    family, weight = FACES[face]
+    filename = f'fa-{face}-{weight}.woff2'
+    font = TTFont(FONTS / filename, recalcTimestamp=False)
+    points = {int(cp, 16) for cp in codes}
+    missing = points.difference(font.getBestCmap())
+    if missing:
+        raise ValueError(f'{face} has no glyphs for {missing}')
+    builder = subset.Subsetter()
+    builder.populate(unicodes=points)
+    builder.subset(font)
+
+    # The OFL reserves "Font Awesome". Give modified fonts distinct internal
+    # names, preserving original copyright and adding the license metadata.
+    style = 'Solid' if weight == 900 else 'Regular'
+    full = family + ' ' + style
+    names = font['name']
+    for key, value in {
+        1: full if weight == 900 else family, 2: 'Regular', 3: full + '-7.3.1',
+        4: full, 5: 'Version 7.3.1', 6: family.replace(' ', '') + '-' + style,
+        13: 'SIL Open Font License 1.1', 14: 'https://openfontlicense.org/',
+        16: family, 17: style,
+    }.items():
+        names.setName(value, key, 3, 1, 0x409)
+    font.save(OUT / filename)
+    print(filename, len(points), 'glyphs,', (OUT / filename).stat().st_size, 'bytes')
+
+
+def subset_css(used, ext):
+    # Keep upstream class definitions for saved menu icons and user content.
+    # A missing glyph falls back to the untouched upstream webfonts on demand.
+    css = '\n'.join((FA / (name + ext)).read_text().strip() for name in ('fontawesome', *FACES))
+    css = css.replace('../webfonts/', '../../webfonts/')
+    # Keep upstream names available to custom CSS. Give Tyche's font stacks
+    # the complete fonts as a lower-priority source in the same family. A
+    # separate fallback family downloads eagerly in Chromium during page load.
+    original_faces = [face for face in re.findall(r'@font-face\s*\{[^}]*\}', css)
+                      if 'Font Awesome 7' in face]
+    css = css.replace('Font Awesome 7 Free', 'Tyche Icons').replace('Font Awesome 7 Brands', 'Tyche Brands')
+    variables = ':root { --tyche-icon-family: "Tyche Icons"; --tyche-brand-family: "Tyche Brands"; }'
+    faces = []
+    for key, (family, weight) in FACES.items():
+        ranges = ','.join('U+' + cp.upper() for cp in sorted(used[key]))
+        face = f'''@font-face {{
+  font-family: "{family}";
+  font-style: normal;
+  font-weight: {weight};
+  font-display: block;
+  src: url("fa-{key}-{weight}.woff2") format("woff2");
+  unicode-range: {ranges};
+}}'''
+        if ext == '.min.css':
+            face = re.sub(r'\n *|(?<=:) | (?=\{)', '', face)
+        faces.append(face)
+    banner = '/*! Tyche icon subsets from Font Awesome Free 7.3.1. See LICENSE.txt and .github/build-icon-subset.py. */'
+    (OUT / ('fontawesome-subset' + ext)).write_text('\n'.join([banner, variables, *original_faces, css, *faces, '']))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('archive', type=Path, help='fortawesome-fontawesome-free-7.3.1.tgz')
+    args = parser.parse_args()
+    for folder in (FA, FONTS, OUT):
+        folder.mkdir(parents=True, exist_ok=True)
+    import_upstream(args.archive)
+    used = theme_glyphs()
+    for key, codes in used.items():
+        build_font(key, codes)
+    for ext in ('.css', '.min.css'):
+        subset_css(used, ext)

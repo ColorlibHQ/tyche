@@ -9,8 +9,8 @@
 			"wideSize": "1170px"
 		},
 		"color": {
-			"defaultPalette": false,
-			"defaultGradients": false,
+			"defaultPalette": true,
+			"defaultGradients": true,
 			"custom": true,
 			"customDuotone": false,
 			"palette": [
@@ -26,7 +26,7 @@
 		},
 		"typography": {
 			"fluid": true,
-			"defaultFontSizes": false,
+			"defaultFontSizes": true,
 			"customFontSize": true,
 			"fontFamilies": [
 				{

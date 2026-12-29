@@ -3,15 +3,17 @@ Theme Name: Tyche
 Theme URI: https://colorlib.com/wp/themes/tyche/
 Author: Colorlib
 Author URI: https://colorlib.com/
-Description: Tyche is a free WooCommerce theme for building a real online shop. It ships a hero slider, product carousels, category and sale widgets and a live mini-cart, and needs no other plugins to configure: the customizer is built on core WordPress APIs, with no bundled framework and no companion plugin. Supports the block editor through theme.json, block patterns and block styles, and self-hosts its fonts and icons.
-Version: 1.6.3
+Description: Tyche is a classic WooCommerce theme with a front page slider, product carousels, category and sale widgets, and a live mini-cart. Use the WordPress Customizer to configure the theme without a companion plugin. Tyche supports block patterns and styles and hosts its fonts and icons locally.
+Version: 1.6.5
 Requires at least: 5.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-License: GNU General Public License v2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License: GNU General Public License v3
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Text Domain: tyche
 Tags: e-commerce, custom-logo, two-columns, left-sidebar, right-sidebar, custom-header, custom-menu, featured-images, threaded-comments, footer-widgets, sticky-post, theme-options
-This theme, like WordPress, is licensed under the GPL.
-Use it to make something cool, have fun, and share what you've learned with others.
+
+Tyche WordPress theme, Copyright (C) 2017 Colorlib.
+Distributed under the GNU General Public License v3.
+See LICENSE and the resource credits in readme.txt.
 */

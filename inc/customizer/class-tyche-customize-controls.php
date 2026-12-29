@@ -102,17 +102,21 @@ class Tyche_Customize_Control_Dashicons extends WP_Customize_Control {
 	}
 
 	public function render_content() {
-		$current = $this->value();
+		$current = Tyche_Slider::icon( $this->value() );
+		$icons   = array_map( array( 'Tyche_Slider', 'icon' ), $this->icons() );
+		if ( '' !== $current && ! in_array( $current, $icons, true ) ) {
+			$icons[] = $current;
+		}
 		?>
 		<span class="customize-control-title"><?php echo esc_html( $this->label ); ?></span>
 		<div class="tyche-dashicons" role="radiogroup" aria-label="<?php echo esc_attr( $this->label ); ?>">
-			<?php foreach ( $this->icons() as $icon ) : ?>
+			<?php foreach ( $icons as $icon ) : ?>
 				<label class="tyche-dashicons__option<?php echo $current === $icon ? ' is-selected' : ''; ?>" title="<?php echo esc_attr( $icon ); ?>">
 					<input type="radio" value="<?php echo esc_attr( $icon ); ?>"
 						name="<?php echo esc_attr( '_customize-radio-' . $this->id ); ?>"
 						<?php $this->link(); ?>
 						<?php checked( $current, $icon ); ?> />
-					<span class="dashicons <?php echo esc_attr( $icon ); ?>" aria-hidden="true"></span>
+					<span class="dashicons dashicons-<?php echo esc_attr( $icon ); ?>" aria-hidden="true"></span>
 					<span class="screen-reader-text"><?php echo esc_html( $icon ); ?></span>
 				</label>
 			<?php endforeach; ?>
@@ -166,11 +170,8 @@ class Tyche_Customize_Control_Sortable extends WP_Customize_Control {
 /**
  * Repeating rows, built from whatever subfields the field declares.
  *
- * The slider is the only user of this, and it declares seven subfields -- an image and
- * six bits of call-to-action text. The rows are stored as an array of associative
- * arrays keyed by those field names, which is the shape main-slider.php reads, and the
- * image is stored as an attachment id because that is what wp_get_attachment_image()
- * wants.
+ * The slider supports Kirki URLs and attachment IDs. Child themes can also use
+ * this control for rows containing only text fields.
  */
 class Tyche_Customize_Control_Repeater extends WP_Customize_Control {
 	public $type = 'tyche-repeater';
@@ -192,9 +193,10 @@ class Tyche_Customize_Control_Repeater extends WP_Customize_Control {
 	 * key is simply absent there.
 	 */
 	protected function rows() {
-		$value = $this->value();
-
-		return is_array( $value ) ? array_values( $value ) : array();
+		if ( ! isset( $this->fields['image_bg'] ) ) {
+			return Tyche_Customizer_Fields::text_rows( $this->value(), $this->fields );
+		}
+		return Tyche_Slider::rows( $this->value() );
 	}
 
 	public function to_json() {

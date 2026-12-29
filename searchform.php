@@ -18,7 +18,7 @@
 $tyche_variant = isset( $args['tyche_variant'] ) ? $args['tyche_variant'] : 'default';
 $tyche_id      = wp_unique_id( 'tyche-search-' );
 
-if ( 'topbar' === $tyche_variant ) :
+if ( Tyche_Helper::$topbar_search || 'topbar' === $tyche_variant ) :
 	?>
 	<form role="search" method="get" class="pull-right" id="searchform_topbar" action="<?php echo esc_url( home_url( '/' ) ); ?>">
 		<label for="<?php echo esc_attr( $tyche_id ); ?>">

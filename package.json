@@ -1,11 +1,11 @@
 {
   "name": "tyche",
   "main": "Gruntfile.js",
-  "version": "1.6.0",
+  "version": "1.6.5",
   "homepage": "https://www.colorlib.com",
   "author": "Colorlib",
-  "license": "GPL v3",
-  "repository": "https://github.com/puikinsh/tyche",
+  "license": "GPL-3.0-only",
+  "repository": "https://github.com/ColorlibHQ/tyche",
   "devDependencies": {
     "grunt": "^1.0.3",
     "grunt-checktextdomain": "^1.0.1",

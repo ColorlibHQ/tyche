@@ -69,12 +69,21 @@
 			return b;
 		}
 
+		root.addEventListener( 'tyche-slide', function ( event ) {
+			var move = event.detail || {};
+			var desired = typeof move.index === 'number' ? move.index : index + move.direction;
+			if ( Number.isInteger( desired ) ) {
+				show( ( desired % slides.length + slides.length ) % slides.length );
+				restart();
+			}
+		} );
+
 		var strings = window.tycheCarousel || {};
 		nav( -1, strings.previous || 'Previous slide', 'main-slider-previous' );
 		nav( 1, strings.next || 'Next slide', 'main-slider-next' );
 
 		function start() {
-			if ( reduceMotion ) {
+			if ( document.hidden || reduceMotion || null !== timer || root.matches( ':hover' ) || root.contains( document.activeElement ) ) {
 				return;
 			}
 			timer = window.setInterval( function () { show( index + 1 ); }, DELAY );
@@ -93,7 +102,7 @@
 		root.addEventListener( 'mouseenter', stop );
 		root.addEventListener( 'mouseleave', start );
 		root.addEventListener( 'focusin', stop );
-		root.addEventListener( 'focusout', start );
+		root.addEventListener( 'focusout', function () { window.setTimeout( start, 0 ); } );
 		document.addEventListener( 'visibilitychange', function () {
 			if ( document.hidden ) { stop(); } else { start(); }
 		} );
@@ -114,6 +123,9 @@
 
 		var prev = container.querySelector( '.tyche-product-slider-navigation .prev' );
 		var next = container.querySelector( '.tyche-product-slider-navigation .next' );
+		var strings = window.tycheCarousel || {};
+		if ( prev ) { prev.setAttribute( 'aria-label', strings.previous || 'Previous slide' ); }
+		if ( next ) { next.setAttribute( 'aria-label', strings.next || 'Next slide' ); }
 
 		function step() {
 			var first = track.firstElementChild;
@@ -131,6 +143,15 @@
 				behavior: reduceMotion ? 'auto' : 'smooth'
 			} );
 		}
+
+		track.addEventListener( 'tyche-slide', function ( event ) {
+			var move = event.detail || {};
+			if ( Number.isInteger( move.index ) ) {
+				track.scrollTo( { left: step() * move.index, behavior: reduceMotion ? 'auto' : 'smooth' } );
+			} else if ( Math.abs( move.direction ) === 1 ) {
+				scrollBy( move.direction );
+			}
+		} );
 
 		function sync() {
 			var max = track.scrollWidth - track.clientWidth - 1;

@@ -184,7 +184,7 @@ Tyche_Customizer_Fields::add_field( 'tyche_theme', array(
 	'settings' => 'tyche_show_banner',
 	'label'    => esc_html__( 'Enable Banner in Header', 'tyche' ),
 	'section'  => 'theme_options_general',
-	'default'  => true,
+	'default'  => false,
 	'priority' => 13,
 ) );
 
@@ -222,7 +222,7 @@ Tyche_Customizer_Fields::add_field( 'tyche_theme', array(
     'settings'          => 'tyche_banner_link',
     'label'             => esc_html__( 'Banner URL', 'tyche' ),
     'section'           => 'theme_options_general',
-    'default'           => 'https://colorlib.com',
+    'default'           => '',
     'priority'          => 16,
     'sanitize_callback' => 'esc_url_raw',
     'required'          => array(
@@ -324,7 +324,7 @@ Tyche_Customizer_Fields::add_field( 'tyche_theme', array(
 		array(
 			date_i18n( __( 'Y', 'tyche' ) ),
 			'<span class="sep">|</span>',
-			sprintf( '<a href="https://colorlib.com/tyche">%s</a>', __( 'Theme: Tyche', 'tyche' ) ),
+			sprintf( '<a href="https://colorlib.com/wp/themes/tyche/">%s</a>', __( 'Theme: Tyche', 'tyche' ) ),
 		)
 	),
 	'priority' => 12,
@@ -338,7 +338,7 @@ Tyche_Customizer_Fields::add_field( 'tyche_theme', array(
 	'settings' => 'tyche_enable_main_slider',
 	'label'    => esc_html__( 'Enable Front Page Slider', 'tyche' ),
 	'section'  => 'frontpage_sections_general',
-	'default'  => true,
+	'default'  => Tyche_Slider::enabled_by_default(),
 	'priority' => 10,
 ) );
 
@@ -383,7 +383,7 @@ $languages = array();
 
 // if wpml is active.
 if ( function_exists( 'icl_object_id' ) ) {
-	$languages = apply_filters( 'wpml_active_languages', NULL, 'orderby=id&order=desc' );
+	$languages = (array) apply_filters( 'wpml_active_languages', null, 'orderby=id&order=desc' );
 	foreach ( $languages as $index => $language ) :
 		$languages[ $index ] = array(
 			'name' => $language['native_name'],
@@ -421,15 +421,7 @@ foreach( $languages as $language ) :
 			'type'  => 'text',
 			'value' => esc_attr__( 'Background Image', 'tyche' ),
 		),
-		'default'   => array(
-			'image_bg'        => get_template_directory_uri() . '/assets/images/hero.jpg',
-			'cta_text'        => '2016',
-			'cta_subtext'     => 'Autumn Collection',
-			'button_one_text' => 'Shop Now',
-			'button_two_text' => 'Learn More',
-			'button_one_url'  => 'https://colorlib.com',
-			'button_two_url'  => 'https://colorlib.com',
-		),
+		'default'   => array(),
 		'settings'  => 'tyche_slider_bg' . $language['suffix'],
 		'fields'    => array(
 			'image_bg'        => array(
@@ -455,7 +447,7 @@ foreach( $languages as $language ) :
 			'button_one_url'  => array(
 				'type'    => 'text',
 				'label'   => esc_html__( 'Button #1 URL', 'tyche' ),
-				'default' => 'https://colorlib.com',
+				'default' => '',
 			),
 			'button_two_text' => array(
 				'type'    => 'text',
@@ -465,7 +457,7 @@ foreach( $languages as $language ) :
 			'button_two_url'  => array(
 				'type'    => 'text',
 				'label'   => esc_html__( 'Button #2 URL', 'tyche' ),
-				'default' => 'https://colorlib.com',
+				'default' => '',
 			),
 		),
 	) );
@@ -493,6 +485,7 @@ Tyche_Customizer_Fields::add_field( 'tyche_theme', array(
 Tyche_Customizer_Fields::add_field( 'tyche_theme', array(
 	'type'     => 'dashicons',
 	'settings' => 'info_section_one_icon',
+	'default'  => 'store',
 	'section'  => 'frontpage_sections_bigtitle_info',
 	'label'    => esc_html__( 'Info Section #1 Icon', 'tyche' ),
 	'priority' => 12,
@@ -519,6 +512,7 @@ Tyche_Customizer_Fields::add_field( 'tyche_theme', array(
 Tyche_Customizer_Fields::add_field( 'tyche_theme', array(
 	'type'     => 'dashicons',
 	'settings' => 'info_section_two_icon',
+	'default'  => 'phone',
 	'section'  => 'frontpage_sections_bigtitle_info',
 	'label'    => esc_html__( 'Info Section #2 Icon', 'tyche' ),
 	'priority' => 15,
@@ -545,6 +539,7 @@ Tyche_Customizer_Fields::add_field( 'tyche_theme', array(
 Tyche_Customizer_Fields::add_field( 'tyche_theme', array(
 	'type'     => 'dashicons',
 	'settings' => 'info_section_three_icon',
+	'default'  => 'location-alt',
 	'section'  => 'frontpage_sections_bigtitle_info',
 	'label'    => esc_html__( 'Info Section #3 Icon', 'tyche' ),
 	'priority' => 18,

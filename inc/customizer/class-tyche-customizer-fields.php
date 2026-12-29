@@ -69,6 +69,15 @@ class Tyche_Customizer_Fields {
 		$id   = $args['settings'];
 		$type = $args['type'];
 
+		// Avoid offering a blank editor that could overwrite unsupported child data.
+		if ( 'repeater' === $type && ! isset( $args['fields']['image_bg'] ) ) {
+			$default = isset( $args['default'] ) ? $args['default'] : array();
+			if ( empty( $args['fields'] ) || null === self::text_rows( get_theme_mod( $id, $default ), $args['fields'] ) ) {
+				return;
+			}
+			$args['default'] = $default;
+		}
+
 		self::$manager->add_setting(
 			$id,
 			array(
@@ -81,6 +90,10 @@ class Tyche_Customizer_Fields {
 					: self::sanitizer( $type, $args ),
 			)
 		);
+
+		if ( 'dashicons' === $type ) {
+			add_filter( 'customize_sanitize_js_' . $id, array( 'Tyche_Slider', 'icon' ) );
+		}
 
 		$common = array(
 			'label'           => isset( $args['label'] ) ? $args['label'] : '',
@@ -104,6 +117,10 @@ class Tyche_Customizer_Fields {
 		$choices = isset( $args['choices'] ) ? $args['choices'] : array();
 
 		switch ( $type ) {
+			case 'color':
+				self::$manager->add_control( new WP_Customize_Color_Control( self::$manager, $id, $common ) );
+				break;
+
 			case 'image':
 				self::$manager->add_control(
 					new WP_Customize_Image_Control( self::$manager, $id, $common )
@@ -204,7 +221,8 @@ class Tyche_Customizer_Fields {
 					continue;
 				}
 
-				$value    = get_theme_mod( $condition['setting'] );
+				$setting  = self::$manager->get_setting( $condition['setting'] );
+				$value    = $setting ? $setting->value() : get_theme_mod( $condition['setting'] );
 				$expected = isset( $condition['value'] ) ? $condition['value'] : true;
 				$operator = isset( $condition['operator'] ) ? $condition['operator'] : '==';
 
@@ -252,8 +270,13 @@ class Tyche_Customizer_Fields {
 			case 'number':
 				return 'absint';
 
+			case 'color':
+				return static function ( $value ) {
+					return is_string( $value ) ? sanitize_hex_color( $value ) : null;
+				};
+
 			case 'image':
-				return 'esc_url_raw';
+				return array( 'Tyche_Slider', 'image' );
 
 			case 'code':
 			case 'textarea':
@@ -264,11 +287,11 @@ class Tyche_Customizer_Fields {
 			case 'select':
 			case 'palette':
 				return function ( $value ) use ( $choices ) {
-					return array_key_exists( $value, $choices ) ? $value : '';
+					return is_scalar( $value ) && array_key_exists( $value, $choices ) ? $value : null;
 				};
 
 			case 'dashicons':
-				return 'sanitize_html_class';
+				return array( 'Tyche_Slider', 'icon' );
 
 			case 'sortable':
 				return function ( $value ) use ( $choices ) {
@@ -298,32 +321,53 @@ class Tyche_Customizer_Fields {
 		return ( '1' === $value || 1 === $value || true === $value || 'true' === $value );
 	}
 
+	/** Read simple child repeaters only if every saved field can round-trip through the editor. */
+	public static function text_rows( $value, $fields ) {
+		if ( empty( $fields ) || ! is_array( $fields ) ) {
+			return null;
+		}
+		foreach ( $fields as $name => $field ) {
+			if ( ! is_string( $name ) || ! preg_match( '/^[a-zA-Z][a-zA-Z0-9_-]*$/D', $name )
+				|| ! isset( $field['type'] ) || 'text' !== $field['type'] ) {
+				return null;
+			}
+		}
+		if ( is_string( $value ) ) {
+			$value = trim( $value );
+			if ( 0 === stripos( $value, '%5b' ) ) {
+				$value = rawurldecode( $value );
+			}
+			$value = 0 === strpos( $value, '[' ) ? json_decode( $value, true ) : null;
+		}
+		if ( ! is_array( $value ) || array_values( $value ) !== $value ) {
+			return null;
+		}
+		foreach ( $value as $row ) {
+			if ( ! is_array( $row ) || count( $row ) !== count( $fields ) || array_diff_key( $row, $fields )
+				|| count( $row ) !== count( array_filter( $row, 'is_string' ) ) ) {
+				return null;
+			}
+		}
+		return $value;
+	}
+
 	/**
-	 * Repeater rows arrive as JSON from the control and are stored as an array.
+	 * Save a complete repeater or reject the change. An explicit empty list removes all rows.
 	 *
-	 * An array, not a JSON string, because main-slider.php iterates the value directly.
-	 * Each subfield is sanitised by its declared type, so the image comes back as an
-	 * attachment id rather than a URL -- which is what wp_get_attachment_image() takes.
-	 *
-	 * @param mixed $value  Raw value.
-	 * @param array $fields Subfield definitions.
-	 *
-	 * @return array
+	 * @return array|null
 	 */
 	public static function sanitize_repeater( $value, $fields = array() ) {
-		$rows = is_string( $value ) ? json_decode( $value, true ) : $value;
-
-		if ( ! is_array( $rows ) ) {
-			return array();
+		if ( ! isset( $fields['image_bg'] ) ) {
+			$rows = self::text_rows( $value, $fields );
+			return null === $rows ? null : map_deep( $rows, 'sanitize_text_field' );
+		}
+		$rows = Tyche_Slider::rows( $value, true );
+		if ( null === $rows ) {
+			return null;
 		}
 
 		$clean = array();
-
 		foreach ( $rows as $row ) {
-			if ( ! is_array( $row ) ) {
-				continue;
-			}
-
 			$out = array();
 
 			foreach ( $fields as $name => $field ) {
@@ -331,7 +375,8 @@ class Tyche_Customizer_Fields {
 				$type = isset( $field['type'] ) ? $field['type'] : 'text';
 
 				if ( 'image' === $type ) {
-					$out[ $name ] = absint( $raw );
+					// Already validated as an attachment ID or URL by Tyche_Slider::rows().
+					$out[ $name ] = $raw;
 				} elseif ( 'url' === $type || preg_match( '/_url$/', $name ) ) {
 					$out[ $name ] = esc_url_raw( $raw );
 				} else {

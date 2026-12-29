@@ -86,7 +86,7 @@ textarea {
     color: $color__brand-primary;
     top: 3px;
     right: 15px;
-    font-family: "Font Awesome 7 Free";
+    font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
     font-size: 20px;
     cursor: pointer;

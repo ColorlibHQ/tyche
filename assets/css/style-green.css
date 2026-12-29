@@ -1204,7 +1204,7 @@ ul {
 
 .entry-content ul > li:before, .widget ul > li:before {
   content: "\F105";
-  font-family: "Font Awesome 7 Free";
+  font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
   display: inline-block;
   margin-left: 0;
@@ -1761,7 +1761,7 @@ textarea {
     color: #99ca45;
     top: 3px;
     right: 15px;
-    font-family: "Font Awesome 7 Free";
+    font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
     font-size: 20px;
     cursor: pointer;
@@ -1939,14 +1939,14 @@ a {
 .sf-menu .dropdown > a:after,
 .sf-menu .mega > a:after {
   content: "\F107";
-  font-family: "Font Awesome 7 Free";
+  font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
   padding-left: 7px;
   padding-left: 0.46666666em; }
 
 .sf-menu .dropdown .dropdown > a:after {
   content: "\F105";
-  font-family: "Font Awesome 7 Free";
+  font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
   padding-left: 7px;
   padding-left: 0.46666666em;
@@ -2115,7 +2115,7 @@ a {
         content: '\F1E0';
         display: inline-block;
         padding: 0 5px;
-        font-family: "Font Awesome 7 Free";
+        font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
         font-size: 16px;
         vertical-align: top;
@@ -2177,7 +2177,7 @@ a {
       #menu-social ul li a[href*="linkedin.com"]::before {
         content: '\F0E1'; }
     #menu-social ul li a[href*="wordpress.org"]::before, #menu-social ul li a[href*="wordpress.com"]::before, #menu-social ul li a[href*="facebook.com"]::before, #menu-social ul li a[href*="twitter.com"]::before, #menu-social ul li a[href*="dribbble.com"]::before, #menu-social ul li a[href*="plus.google.com"]::before, #menu-social ul li a[href*="pinterest.com"]::before, #menu-social ul li a[href*="github.com"]::before, #menu-social ul li a[href*="tumblr.com"]::before, #menu-social ul li a[href*="youtube.com"]::before, #menu-social ul li a[href*="flickr.com"]::before, #menu-social ul li a[href*="vimeo.com"]::before, #menu-social ul li a[href*="instagram.com"]::before, #menu-social ul li a[href*="codepen.io"]::before, #menu-social ul li a[href*="linkedin.com"]::before {
-        font-family: "Font Awesome 7 Brands";
+        font-family: var(--tyche-brand-family, "Font Awesome 7 Brands");
         font-weight: 400; }
     #menu-social ul li:first-of-type a {
       padding-left: 0; }
@@ -2446,7 +2446,7 @@ a {
     content: '\F002';
     color: #99ca45;
     display: block;
-    font-family: "Font Awesome 7 Free";
+    font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900; }
   .widget.widget_search .search-submit {
     width: 46px;
@@ -2584,7 +2584,7 @@ a {
           text-align: center;
           position: relative;
           color: #FFF;
-          font-family: "Font Awesome 7 Free";
+          font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900; }
         .widget.widget_calendar #wp-calendar #prev > a {
           font-size: 15px;
@@ -2610,7 +2610,7 @@ a {
           text-align: center;
           position: relative;
           color: #FFF;
-          font-family: "Font Awesome 7 Free";
+          font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900; }
         .widget.widget_calendar #wp-calendar #next > a {
           line-height: initial;
@@ -3233,14 +3233,14 @@ a {
   border-top: 1px solid #e1e1e1; }
 
 .comment-navigation .nav-next a:after {
-  font-family: "Font Awesome 7 Free";
+  font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
   content: "\F105";
   padding-left: 4px;
   padding-left: 0.26666666em; }
 
 .comment-navigation .nav-previous a:before {
-  font-family: "Font Awesome 7 Free";
+  font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
   content: "\F104";
   padding-right: 4px;
@@ -3374,7 +3374,7 @@ a {
         position: relative;
         display: inline-block;
         color: #FFF;
-        font-family: "Font Awesome 7 Free";
+        font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900; }
       .top-header-bar-container .top-header-bar li.top-multilang .multilang-toggle {
         margin-left: 15px; }
@@ -4328,11 +4328,11 @@ a {
     left: 0;
     top: 1.3em; }
   .woocommerce .woocommerce-info:first-of-type:before {
-    font-family: "Font Awesome 7 Free";
+    font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
     content: '\F007'; }
   .woocommerce .woocommerce-info:last-of-type:before {
-    font-family: "Font Awesome 7 Free";
+    font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
     content: '\F295'; }
   .woocommerce .woocommerce-info .showlogin, .woocommerce .woocommerce-info .showcoupon {
@@ -4697,7 +4697,7 @@ a {
 
 .ajax_add_to_cart.loading:after {
   color: #fff;
-  font-family: "Font Awesome 7 Free";
+  font-family: var(--tyche-icon-family, "Font Awesome 7 Free");
   font-weight: 900;
   content: '\F250';
   margin-left: 5px;

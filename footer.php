@@ -54,7 +54,7 @@ $enable_copyright = get_theme_mod( 'tyche_enable_copyright', true );
 										array(
 											date_i18n( __( 'Y', 'tyche' ) ),
 											'<span class="sep">|</span>',
-											sprintf( '<a href="https://colorlib.com/tyche">%s</a>', __( 'Theme: Tyche', 'tyche' ) ),
+											sprintf( '<a href="https://colorlib.com/wp/themes/tyche/">%s</a>', __( 'Theme: Tyche', 'tyche' ) ),
 										)
 									)
 								)

@@ -90,11 +90,16 @@
 						var $img = $( '<img class="tyche-repeater__preview" alt="" />' ).prop( 'hidden', true );
 						var $hidden = $( '<input type="hidden" />' ).attr( 'data-field', name ).val( value );
 						var $pick = $( '<button type="button" class="button tyche-repeater__pick"></button>' ).text( chooseLabel );
-						if ( value ) {
+						if ( /^\d+$/.test( value ) && Number( value ) > 0 ) {
 							wp.media.attachment( value ).fetch().then( function () {
 								var url = wp.media.attachment( value ).get( 'url' );
-								if ( url ) { $img.attr( 'src', url ).prop( 'hidden', false ); }
+								if ( url && String( value ) === $hidden.val() ) {
+									$img.attr( 'src', url ).prop( 'hidden', false );
+								}
 							} );
+						} else if ( /^(?:https?:\/\/|\/)/i.test( value ) ) {
+							// Kirki stored image URLs, including images outside the media library.
+							$img.attr( 'src', value ).prop( 'hidden', false );
 						}
 						$wrap.append( $( '<span class="tyche-repeater__label"></span>' ).text( label ), $img, $pick, $hidden );
 						$row.append( $wrap );

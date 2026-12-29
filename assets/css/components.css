@@ -1,0 +1,232 @@
+/* Tyche carousel, banner and accessibility rules shared by both appearances. */
+
+/* Some scheme accents have little contrast on the dark navigation background. */
+#mobile-menu-trigger i {
+	color: #fff;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+/* Keep navigation legible on the dark menu and light shop pages. */
+.sf-menu > li.current-menu-item > a,
+.sf-menu > li.current > a {
+	color: #fff;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.tyche-breadcrumbs,
+.tyche-breadcrumbs a,
+.woocommerce .woocommerce-breadcrumb,
+.woocommerce .woocommerce-breadcrumb a,
+.woocommerce .woocommerce-ordering select.orderby {
+	color: #555;
+}
+
+.tyche-breadcrumbs a,
+.woocommerce .woocommerce-breadcrumb a {
+	text-decoration: underline;
+}
+
+/* Classic checkout uses a tinted background for the payment section. */
+.woocommerce-checkout #payment .wc_payment_method > label,
+.woocommerce-checkout #payment .woocommerce-privacy-policy-text p {
+	color: #444;
+}
+
+.woocommerce-checkout #payment .woocommerce-privacy-policy-link {
+	color: inherit;
+	text-decoration: underline;
+}
+
+/* The inherited 50px offset clips WooCommerce's full-width button on phones. */
+@media (max-width: 768px) {
+	.woocommerce-checkout #payment #place_order {
+		right: auto;
+	}
+}
+
+.cart .quantity .styled-number {
+	display: inline-flex;
+	align-items: center;
+}
+
+/* The product form adds space above its submit button in each color scheme. */
+.woocommerce div.product form.cart .quantity .styled-number button.incrementor,
+.woocommerce .cart .quantity .styled-number button.incrementor,
+.cart .quantity .styled-number button.incrementor {
+	margin: 0;
+	background: transparent;
+	border: 0;
+	padding: 0;
+	min-width: 24px;
+	color: #555;
+	vertical-align: middle;
+}
+
+.cart .quantity .styled-number button.incrementor:focus-visible {
+	outline: 2px solid currentColor;
+}
+
+/* ---------- respect reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+	.woocommerce ul.products li.product,
+	.woocommerce ul.products li.product a img,
+	.woocommerce a.button,
+	.woocommerce button.button {
+		transition: none;
+	}
+
+	.woocommerce ul.products li.product:hover,
+	.woocommerce a.button:hover,
+	.woocommerce button.button:hover {
+		transform: none;
+	}
+}
+
+/* ---------- carousels, without a carousel library ----------
+   The hero shows one slide at a time; the product rows are a scroll-snap track, so
+   dragging and flicking come from the browser rather than from script. */
+
+.tyche-slider {
+	position: relative;
+}
+
+.tyche-slider__slide {
+	display: none;
+}
+
+.tyche-slider__slide.is-active {
+	display: block;
+	animation: tyche-fade .5s ease;
+}
+
+/* Owl's stylesheet used to size the slide images; it does not ship any more. */
+.tyche-slider__slide > img,
+.tyche-slider__slide > a > img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+@keyframes tyche-fade {
+	from { opacity: 0; }
+	to   { opacity: 1; }
+}
+
+/* The scheme stylesheets style these at .main-slider .main-slider-previous, with an
+   !important background and a 110px icon, so these selectors match that specificity --
+   at the old size the chevrons swamped the hero, and on a phone they sat on top of it. */
+
+.main-slider button.main-slider-previous,
+.main-slider button.main-slider-next {
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, .3) !important;
+	transition: background .18s ease;
+}
+
+.main-slider button.main-slider-previous { left: 24px; }
+.main-slider button.main-slider-next     { right: 24px; }
+
+.main-slider .main-slider-previous i,
+.main-slider .main-slider-next i {
+	color: #fff;
+	font-size: 22px;
+	line-height: 1;
+}
+
+.main-slider button.main-slider-previous:hover,
+.main-slider button.main-slider-next:hover,
+.main-slider button.main-slider-previous:focus-visible,
+.main-slider button.main-slider-next:focus-visible {
+	background: rgba(0, 0, 0, .55) !important;
+}
+
+.main-slider .main-slider-previous:hover i,
+.main-slider .main-slider-next:hover i {
+	color: #fff;
+}
+
+@media (max-width: 991px) {
+	.main-slider button.main-slider-previous,
+	.main-slider button.main-slider-next {
+		display: grid;
+		width: 34px;
+		height: 34px;
+	}
+	.main-slider button.main-slider-previous { left: 8px; }
+	.main-slider button.main-slider-next { right: 8px; }
+	.main-slider .main-slider-previous i,
+	.main-slider .main-slider-next i { font-size: 16px; }
+}
+
+.tyche-track {
+	display: flex;
+	gap: 30px;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+.tyche-track::-webkit-scrollbar {
+	display: none;
+}
+
+.tyche-track > * {
+	flex: 0 0 calc((100% - 60px) / 3);
+	scroll-snap-align: start;
+}
+
+@media (max-width: 991px) {
+	.tyche-track > * { flex-basis: calc((100% - 30px) / 2); }
+}
+
+@media (max-width: 600px) {
+	.tyche-track    { gap: 20px; }
+	.tyche-track > * { flex-basis: 100%; }
+}
+
+.tyche-product-slider-navigation .is-disabled {
+	opacity: .35;
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tyche-slider__slide.is-active { animation: none; }
+	.main-slider-previous,
+	.main-slider-next { transition: none; }
+}
+
+/* ---------- promotional banner ----------
+   The caption is set very large in a narrow column, so a single long word -- a category
+   name like OVERCOATS -- used to spill out of the card. Let it wrap and scale. */
+
+.tyche-banner-caption {
+	overflow-wrap: anywhere;
+	word-break: normal;
+	hyphens: auto;
+}
+
+.tyche-banner-caption .second_line {
+	font-size: clamp(22px, 3.4vw, 42px);
+	line-height: 1.1;
+}
+
+.tyche-banner {
+	overflow: hidden;
+}

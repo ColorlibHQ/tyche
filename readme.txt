@@ -1,81 +1,112 @@
 === Tyche ===
-
 Contributors: colorlib
 Requires at least: 5.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.3
-License: GNU General Public License v2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Stable tag: 1.6.5
+License: GNU General Public License v3
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tags: e-commerce, custom-logo, two-columns, left-sidebar, right-sidebar, custom-header, custom-menu, featured-images, threaded-comments, footer-widgets, sticky-post, theme-options
+
+A classic WooCommerce theme with a front page slider, product carousels and a live mini-cart.
 
 == Description ==
 
-Tyche is a free WooCommerce theme for building a real online shop. It ships a full-width
-hero slider, product carousels, category and sale widgets, a live mini-cart in the header,
-and shop, product, cart, checkout and account pages that follow WooCommerce's own
-templates.
+Tyche is a free WooCommerce theme with a full-width slider, product carousels,
+category and sale widgets, and a live mini-cart in the header. Shop, product,
+cart, checkout and account pages use WooCommerce templates.
 
-Tyche requires no other plugins to configure: the customizer is built on core WordPress
-APIs, with no bundled framework and no companion plugin. It supports the block editor
-through theme.json, block patterns and custom block styles, self-hosts its webfonts and
-icons, and its carousel honours prefers-reduced-motion.
+Use the WordPress Customizer to configure the theme without a companion plugin.
+Tyche supports the block editor through theme.json, block patterns and custom
+block styles. Its fonts and icons are hosted locally, and the carousel respects
+the visitor’s reduced motion preferences.
 
 Free for personal and commercial use under the GPL.
+
+== Upgrading from an earlier version ==
+
+Before upgrading, back up your files and database and check any child theme
+integrations with Owl Carousel, Epsilon, Kirki or custom WooCommerce templates.
+The theme keeps your existing settings. To use the newer GitHub spacing, product
+cards and typography, enable “Use updated storefront styles” under Appearance
+→ Customize → Theme Options → General. This also applies to 1.6.x installations
+that previously loaded those styles automatically.
+
+Child themes can still register simple color rules and text repeaters. The
+carousel supports basic navigation on Tyche's own sliders. Copies of the old
+slider template, direct Epsilon calls and custom Owl Carousel extensions may
+need changes. Test them on a copy of the site before updating the parent.
+
+== Privacy ==
+
+Fonts and icons are hosted locally. If you enable the advertising banner and
+supply an ad slot, the ad loader contacts Google to display your ads.
 
 == Translation ==
 Theme can be translated directly on https://translate.wordpress.org/projects/wp-themes/tyche without relying on the .po file. All the translatable strings are pulled automatically. For more info please check this link https://make.wordpress.org/polyglots/handbook/tools/glotpress-translate-wordpress-org/
 
-= License =
+== License ==
 
-Tyche WordPress theme, Copyright (C) 2017 colorlib.com
-Tyche WordPress theme is licensed under the GPL3.
+Tyche WordPress theme, Copyright (C) 2017 Colorlib.
+Tyche is distributed under the GNU General Public License v3. See LICENSE.
+The bundled resources below retain their respective copyrights and licenses.
 
-Unless otherwise specified, all the theme files, scripts and images are licensed under GNU General Public License. The exceptions to this license are as follows:
+== Resources ==
 
-=== Scripts ===
+= Theme code and templates =
 
-- Bootstrap v3.3.4 (http://getbootstrap.com)
-    -- Copyright 2011-2016 Twitter, Inc.
-    -- Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
-- Font Awesome 7 Free
-    -- Copyright Fonticons, Inc. - https://fontawesome.com
-    -- Icons: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-    -- Fonts: SIL OFL 1.1 (https://scripts.sil.org/OFL)
-    -- Code: MIT License (https://opensource.org/licenses/MIT)
-- AdSense Loader
-		-- A JavaScript plugin for lazy-loading responsive Google Adsense ads.
-		-- By Osvaldas Valutis, www.osvaldas.info Available for use under the MIT License
-- jQuery Zoom
-		-- Zoom 1.7.20 http://www.jacklmoore.com/zoom 
-    -- license: MIT
-- Menu
-    -- https://github.com/eumatheusgomes/menu
-    -- license: MIT https://github.com/eumatheusgomes/menu/blob/master/bower.json#L15
-    
-=== Fonts ===
+* Underscores starter theme, including the skip link script, adapted for Tyche. Copyright 2012–2020 Automattic, Inc. GPL v2 or later. https://github.com/Automattic/_s
+* WooCommerce templates, adapted for Tyche. Copyright WooThemes, Automattic and WooCommerce contributors. GPL v3. https://github.com/woocommerce/woocommerce/tree/trunk/plugins/woocommerce/templates
+* TGM Plugin Activation 2.6.1, WordPress.org theme edition. Copyright 2011 Thomas Griffin. GPL v2 or later. https://tgmpluginactivation.com/
+* Bootstrap navigation walker, adapted for Tyche. Copyright Edward McIntyre. GPL v2 or later. https://github.com/wp-bootstrap/wp-bootstrap-navwalker/tree/2.0.4
+* Muscle Core breadcrumbs by Cristian Raiber, adapted for Tyche. Copyright Macho Themes. Distributed in Tyche under GPL v3. https://github.com/ColorlibHQ/tyche/blob/445f43200bf3ef95c993519e4b19a150ae6f74b5/inc/components/breadcrumbs/class-tyche-breadcrumbs.php
 
-- Karla (self-hosted in assets/fonts)
-    -- Copyright The Karla Project Authors - https://github.com/googlefonts/karla
-    -- License: SIL OFL 1.1
-    -- URL: https://scripts.sil.org/OFL
+= Styles and scripts =
 
-=== Images ===
+* Bootstrap 3.3.4 styles, adapted for Tyche. Copyright 2011–2015 Twitter, Inc. MIT. https://github.com/twbs/bootstrap/tree/v3.3.4
+* Normalize.css, adapted for Tyche. Copyright Nicolas Gallagher and Jonathan Neal. MIT. https://github.com/necolas/normalize.css
+* jQuery Zoom 1.7.20. Copyright 2015 Jack Moore. MIT. https://github.com/jackmoore/zoom
+* jQuery SCSS Menu. Copyright Matheus Gomes. MIT. https://github.com/eumatheusgomes/menu
+* AdSense Loader. Copyright Osvaldas Valutis. MIT. https://osvaldas.info/lazy-loading-responsive-adsense-ads/
 
-- Images from assets/images are created by Colorlib unless otherwise specified
-- assets/images/banner.jpg image License can be found here: https://pxhere.com/en/photo/849323
-- assets/images/hero.jpg image License can be found here: https://pxhere.com/en/photo/761299
-- assets/logo.png designed/created by Colorlib
-- https://pxhere.com/en/photo/609722 - used for screenshot
-- https://pxhere.com/en/photo/1634252 - used for screenshot
-- https://pxhere.com/en/photo/708775 - used for screenshot
-- https://pxhere.com/en/photo/639769 - used for screenshot
-- https://pxhere.com/en/photo/849323 - used for screenshot
-- https://pxhere.com/en/photo/761299 - used for screenshot
-- The demo shop photography is not distributed with the theme. Only the images listed
-  above ship in the package.
+= Fonts and icons =
+
+* Karla. Copyright 2019 The Karla Project Authors. SIL Open Font License 1.1. https://github.com/googlefonts/karla
+* Font Awesome Free 7.3.1. Copyright 2026 Fonticons, Inc. CSS under MIT, webfonts under SIL Open Font License 1.1. https://github.com/FortAwesome/Font-Awesome/tree/7.3.1
+
+Tyche combines the upstream styles with the version 4 compatibility rules.
+The modified font subsets are named Tyche Icons and Tyche Brands. They use
+the same SIL Open Font License 1.1 as the original fonts. Additional glyphs
+can load from the complete local fonts. The source repository includes the
+rebuild instructions in .github/build-icon-subset.py.
+
+The full MIT and SIL Open Font License 1.1 terms for the resources above
+are included in assets/vendors/fontawesome7/LICENSE.txt.
+
+= Images =
+
+* The logo, layout illustrations, image placeholders, product placeholder and screenshot composition are by Colorlib. GPL v3. https://github.com/ColorlibHQ/tyche
+* The banner and hero images are also used in screenshot.png. The photos listed below are available under CC0. https://pxhere.com/en/license
+* assets/images/banner.jpg — https://pxhere.com/en/photo/849323
+* assets/images/hero.jpg — https://pxhere.com/en/photo/761299
+* Additional screenshot photo — https://pxhere.com/en/photo/609722
+* Additional screenshot photo — https://pxhere.com/en/photo/1634252
+* Additional screenshot photo — https://pxhere.com/en/photo/708775
+* Additional screenshot photo — https://pxhere.com/en/photo/639769
 
 == Changelog ==
+
+= 1.6.5 =
+* Let the visible, translated coupon link text name the classic checkout button for screen readers and speech control.
+* Fix keyboard focus on the skip link, label the quantity buttons, respect product quantity limits and improve menu, breadcrumb and sorting contrast.
+* Keep the Place order button within the checkout panel on small screens and improve payment text contrast.
+* Reuse the same local Karla font file for regular and bold text.
+* Preserve child theme color settings and text repeaters. Keep the original slider script handles and navigation events available to child themes.
+* Keep the optional Colorlib Showcase submission screen separate from the WordPress.org theme.
+* Keep the classic storefront appearance by default. The updated spacing, buttons, product cards and typography can be previewed in the Customizer.
+* Keep slider images stored as URLs or attachment IDs, honor hidden search fields and avoid adding a demo hero to unconfigured sites without Kirki.
+* Respect WooCommerce registration, image sizes and catalog visibility. Preserve child color schemes and asset dependencies.
+* Bring the native Customizer, locally hosted fonts and icons, accessible carousels, block editor support and current WooCommerce templates to the directory edition.
 
 = 1.6.3 =
 * Security: removed the legacy About screen, one of whose handlers let a logged-out visitor change the front page and posts page settings. Setup now lives in Appearance > Customize > Set up Tyche

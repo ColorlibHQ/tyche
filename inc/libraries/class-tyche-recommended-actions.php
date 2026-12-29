@@ -171,14 +171,14 @@ class Tyche_Recommended_Actions {
 			'tyche-customizer-actions',
 			get_template_directory_uri() . '/assets/css/customizer-actions.css',
 			array(),
-			wp_get_theme()->get( 'Version' )
+			wp_get_theme( get_template() )->get( 'Version' )
 		);
 
 		wp_enqueue_script(
 			'tyche-customizer-actions',
 			get_template_directory_uri() . '/assets/js/customizer-actions.js',
 			array( 'customize-controls', 'wp-api-fetch' ),
-			wp_get_theme()->get( 'Version' ),
+			wp_get_theme( get_template() )->get( 'Version' ),
 			true
 		);
 	}
